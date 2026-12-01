@@ -1,228 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BOOKSFORCAM</title>
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 700px;
-        margin: 40px auto;
-        padding: 20px;
-        line-height: 1.5;
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOKSFORCAM</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .btn, button {
+      display: inline-block;
+      padding: 10px 16px;
+      margin: 4px 4px 16px 0;
+      background-color: #0070f3;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn:hover, button:hover {
+      background-color: #005bb5;
+    }
+    .hidden {
+      display: none;
+    }
+    .permanently-hidden {
+      display: none !important;
+    }
+    #mainp, #top2, #readmeText {
+      white-space: pre-line;
+    }
+    input {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    table {
+      width: 100%;
+      max-width: 400px;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #0070f3;
+      color: white;
+    }
+    th:last-child, td:last-child {
+      text-align: right;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="mainh">Cam's Online Book List & More</h1>
+  <p id="mainp">__Developed_By_Cameron_Threadgill__
+__Version-Alpha.2.1._______________</p>
+
+  <div>
+    <button id="homebtn">Home</button>
+    <button id="veiwlstbtn">View List</button>
+    <button id="updatebtn">Update Books</button>
+    <button id="lb">Leader Board</button>
+    <button id="Play" onclick="dispgames();">PlayAGame</button>
+    <button id="rm">ReadMe</button>
+    <button id="rs" onclick="dispsc();">Read Code</button>
+  </div>
+
+  <div id="readmeSection" class="hidden">
+    <h2>README</h2>
+    <p id="readmeText"></p>
+  </div>
+
+  <div id="bookSection" class="hidden">
+    <h2 id="top1"></h2>
+    <p id="top2"></p>
+    <ul id="bookList"></ul>
+  </div>
+
+  <div id="formContainer"></div>
+  <p id="statusText"></p>
+
+  <table id="leaderboardTable" class="hidden">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Contributor</th>
+        <th>Books</th>
+      </tr>
+    </thead>
+    <tbody id="leaderboardBody"></tbody>
+  </table>
+
+  <script>
+    const games = [
+      { id: "game1", href: "https://camssnakegame.github.io/", title: "Snake" },
+      { id: "game2", href: "https://camsdinogame.github.io/", title: "Dino" },
+      { id: "game3", href: "https://camscookiegame.github.io", title: "Cookie" }
+    ];
+
+    const books = [
+      { id: "Book1", href: "https://github.com/hacagahasanli/books/blob/main/Eloquent_JavaScript_small.pdf", title: "Eloquent JavaScript (4th Edition) by Marijn Haverbeke" },
+      { id: "Book2", href: "https://edu.anarcho-copy.org/GNU%20Linux%20-%20Unix-Like/Linux%20Bible-10th%20Edition.pdf", title: '"Linux Bible, 10th Edition" by Christopher Negus' },
+      { id: "Book3", href: "https://library.knu.edu.af/opac/temp/10195.pdf", title: '"Advanced Linux Programming" by Mark Mitchell, Jeffrey David Oldham, Alex Samuel' },
+      { id: "Book4", href: "https://github.com/junliu-cn/Books/blob/master/Packt.Android.NDK.Beginners.Guide.2nd.Edition.pdf", title: '"Android NDK Beginner\'s Guide" by Sylvain Ratabouil' },
+      { id: "Book5", href: "https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf", title: '"Introduction to Programming Using Java" by David J. Eck' },
+      { id: "Book6", href: "https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf", title: "HTML5 Notes for Professionals" },
+      { id: "Book7", href: "https://inria.hal.science/hal-02383654v2/file/modernC.pdf", title: '"Modern C" by Jens Gustedt' },
+      { id: "Book8", href: "https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf", title: "The Internet For Dummies" }
+    ];
+
+    const leaderboard = [
+      { name: "MsMcCrimmon", score: 3 },
+      { name: "MsAlston", score: 2 },
+      { name: "MsForbes", score: 1 }
+    ];
+
+    const og = '<h2>README</h2><p id="readmeText"></p>';
+    const initialHeading = "Cam's Online Book List & More";
+    const initialSubtext = "__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________";
+
+    const mainh = document.getElementById("mainh");
+    const mainp = document.getElementById("mainp");
+    const readmeSection = document.getElementById("readmeSection");
+    const bookSection = document.getElementById("bookSection");
+    const bookList = document.getElementById("bookList");
+    const formContainer = document.getElementById("formContainer");
+    const statusText = document.getElementById("statusText");
+    const leaderboardTable = document.getElementById("leaderboardTable");
+    const tbody = document.getElementById("leaderboardBody");
+
+    function resetViews() {
+      readmeSection.classList.add("hidden");
+      bookSection.classList.add("hidden");
+      leaderboardTable.classList.add("hidden");
+      formContainer.innerHTML = "";
+      statusText.textContent = "";
+    }
+
+    function dispgames() {
+      resetViews();
+      mainh.textContent = "Games Page";
+      mainp.textContent = "Games designed by Cameron Threadgill";
+
+      let varh = "<h2>Select a Game</h2>";
+      for (let i = 0; i < games.length; ++i) {
+        varh += `<a class="btn" href="${games[i].href}" target="_blank">${games[i].title}</a>`;
       }
-      .btn,
-      button {
-        display: inline-block;
-        padding: 10px 16px;
-        margin: 4px 4px 16px 0;
-        background-color: #0070f3;
-        color: white;
-        text-decoration: none;
-        border-radius: 6px;
-        border: none;
-        cursor: pointer;
-        font-size: 15px;
+
+      readmeSection.innerHTML = varh;
+      readmeSection.classList.remove("hidden");
+    }
+
+    function dispsc() {
+      resetViews();
+      readmeSection.innerHTML = '<h2>Source Code</h2><pre id="readmeText" style="white-space: pre-wrap; background: #f4f4f4; padding: 12px; border-radius: 6px; overflow-x: auto;"></pre>';
+      mainh.textContent = "READCode Page";
+      mainp.textContent = "The Code That Built This Page";
+
+      const currentReadmeText = document.getElementById("readmeText");
+      currentReadmeText.textContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      readmeSection.classList.remove("hidden");
+    }
+
+    document.getElementById("homebtn").addEventListener("click", () => {
+      resetViews();
+      mainh.textContent = initialHeading;
+      mainp.textContent = initialSubtext;
+    });
+
+    document.getElementById("veiwlstbtn").addEventListener("click", () => {
+      resetViews();
+      mainh.textContent = "Welcome BOOKSFORCAM Online Webpage";
+      mainp.textContent = "Developed By Cameron Threadgill.";
+
+      const top1 = document.getElementById("top1");
+      const top2 = document.getElementById("top2");
+      top1.textContent = "Cam’s Software Development Reference Library Book List";
+      top1.style.textDecoration = "underline";
+      top2.textContent = "WEBPAGE V.ALPHA(1.0) |\nupdated on November 4 2026 | Please return printed material to the residence of Cameron .T (room 17 on unit 361)";
+      top2.style.textDecoration = "underline";
+
+      bookList.innerHTML = "";
+      for (const book of books) {
+        const li = document.createElement("li");
+        li.id = book.id;
+        li.innerHTML = `<a href="${book.href}" target="_blank">${book.title}</a>`;
+        bookList.appendChild(li);
       }
-      .btn:hover,
-      button:hover {
-        background-color: #005bb5;
-      }
-      .hidden {
-        display: none;
-      }
-      .permanently-hidden {
-        display: none !important;
-      }
-      #mainp,
-      #top2,
-      #readmeText {
-        white-space: pre-line;
-      }
-      input {
-        display: block;
-        width: 100%;
-        max-width: 400px;
-        padding: 10px;
-        margin-bottom: 10px;
-        font-size: 15px;
-        box-sizing: border-box;
-      }
-      table {
-        width: 100%;
-        max-width: 400px;
-        border-collapse: collapse;
-        margin-top: 10px;
-      }
-      th,
-      td {
-        padding: 10px 14px;
-        text-align: left;
-        border-bottom: 1px solid #ddd;
-      }
-      th {
-        background-color: #0070f3;
-        color: white;
-      }
-      th:last-child,
-      td:last-child {
-        text-align: right;
-      }
-      tr:nth-child(even) {
-        background-color: #f9f9f9;
-      }
-    </style>
-  </head>
-  <body>
-    <h1 id="mainh">Cam's Online Book List & More</h1>
-    <p id="mainp" style="white-space: pre-line">__Developed_By_Cameron_Threadgill__
-      __Version-Alpha.2.1._______________</p>
-    <div>
-      <button id="homebtn">Home</button>
-      <button id="veiwlstbtn">View List</button>
-      <button id="updatebtn">Update Books</button>
-      <button id="lb">Leader Board</button>
-      <button id="Play" onclick="window.location.href='https://camssnakegame.github.io/'" ;>PlayAGame</button>
-      <button id="rm">ReadMe</button>
-      <button id="rs" onclick="dispsc();">Read Code</button>
-    </div>
-    <div id="readmeSection" class="hidden">
-      <h2>README</h2>
-      <p id="readmeText">
-      </p>
-    </div>
-    <div id="bookSection" class="hidden">
-      <h2 id="top1">
-      </h2>
-      <p id="top2">
-      </p>
-      <ul id="bookList">
-      </ul>
-    </div>
-    <div id="formContainer">
-    </div>
-    <p id="statusText">
-    </p>
-    <table id="leaderboardTable" class="hidden">
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Contributor</th>
-          <th>Books</th>
-        </tr>
-      </thead>
-      <tbody id="leaderboardBody">
-      </tbody>
-    </table>
-    <script>
-      const books = [{
-          id: "Book1",
-          href: "https://github.com/hacagahasanli/books/blob/main/Eloquent_JavaScript_small.pdf",
-          title: "Eloquent JavaScript (4th Edition) by Marijn Haverbeke"
-        },
-        {
-          id: "Book2",
-          href: "https://edu.anarcho-copy.org/GNU%20Linux%20-%20Unix-Like/Linux%20Bible-10th%20Edition.pdf",
-          title: '"Linux Bible, 10th Edition" by Christopher Negus'
-        },
-        {
-          id: "Book3",
-          href: "https://library.knu.edu.af/opac/temp/10195.pdf",
-          title: '"Advanced Linux Programming" by Mark Mitchell, Jeffrey David Oldham, Alex Samuel'
-        },
-        {
-          id: "Book4",
-          href: "https://github.com/junliu-cn/Books/blob/master/Packt.Android.NDK.Beginners.Guide.2nd.Edition.pdf",
-          title: '"Android NDK Beginner\'s Guide" by Sylvain Ratabouil'
-        },
-        {
-          id: "Book5",
-          href: "https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf",
-          title: '"Introduction to Programming Using Java" by David J. Eck'
-        },
-        {
-          id: "Book6",
-          href: "https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf",
-          title: "HTML5 Notes for Professionals"
-        },
-        {
-          id: "Book7",
-          href: "https://inria.hal.science/hal-02383654v2/file/modernC.pdf",
-          title: '"Modern C" by Jens Gustedt'
-        },
-        {
-          id: "Book8",
-          href: "https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf",
-          title: "The Internet For Dummies"
-        }
-      ];
-      const leaderboard = [{
-          name: "MsMcCrimmon",
-          score: 3
-        },
-        {
-          name: "MsAlston",
-          score: 2
-        },
-        {
-          name: "MsForbes",
-          score: 1
-        }
-      ];
-      const initialHeading = "Cam's Online Book List & More";
-      const initialSubtext = "__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________";
-      const mainh = document.getElementById("mainh");
-      const mainp = document.getElementById("mainp");
-      const readmeSection = document.getElementById("readmeSection");
-      const readmeText = document.getElementById("readmeText");
-      const bookSection = document.getElementById("bookSection");
-      const bookList = document.getElementById("bookList");
-      const formContainer = document.getElementById("formContainer");
-      const statusText = document.getElementById("statusText");
-      const leaderboardTable = document.getElementById("leaderboardTable");
-      const tbody = document.getElementById("leaderboardBody");
-      function dispsc() {
-        mainh.textContent = "READCode Page";
-        mainp.textContent = "The Code That Built This Page"
-        readmeText.textContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      }
-      function resetViews() {
-        readmeSection.classList.add("hidden");
-        bookSection.classList.add("hidden");
-        leaderboardTable.classList.add("hidden");
-        formContainer.innerHTML = "";
-        statusText.textContent = "";
-      }
-      document.getElementById("homebtn").addEventListener("click", () => {
-        resetViews();
-        mainh.textContent = initialHeading;
-        mainp.textContent = initialSubtext;
-      });
-      document.getElementById("veiwlstbtn").addEventListener("click", () => {
-        resetViews();
-        mainh.textContent = "Welcome BOOKSFORCAM Online Webpage";
-        mainp.textContent = "Developed By Cameron Threadgill.";
-        const top1 = document.getElementById("top1");
-        const top2 = document.getElementById("top2");
-        top1.textContent = "Cam’s Software Development Reference Library Book List";
-        top1.style.textDecoration = "underline";
-        top2.textContent = "WEBPAGE V.ALPHA(1.0) |\nupdated on November 4 2026 | Please return printed material to the residence of Cameron .T (room 17 on unit 361)";
-        top2.style.textDecoration = "underline";
-        bookList.innerHTML = "";
-        for (const book of books) {
-          const li = document.createElement("li");
-          li.id = book.id;
-          li.innerHTML = `<a href="${book.href}" target="_blank">${book.title}</a>`;
-          bookList.appendChild(li);
-        }
-        bookSection.classList.remove("hidden");
-      });
-      document.getElementById("updatebtn").addEventListener("click", () => {
-        resetViews();
-        mainh.textContent = "Suggest or Update a Book";
-        mainp.textContent = "Fill out the form below to send a book request to Cameron.";
-        formContainer.innerHTML = `
+      bookSection.classList.remove("hidden");
+    });
+
+    document.getElementById("updatebtn").addEventListener("click", () => {
+      resetViews();
+      mainh.textContent = "Suggest or Update a Book";
+      mainp.textContent = "Fill out the form below to send a book request to Cameron.";
+
+      formContainer.innerHTML = `
         <form id="responseForm">
           <input type="hidden" name="access_key" value="8946415d-c8b4-4db7-bf25-a6ee27e7b791">
           <input type="text" id="userInputBN" name="BOOK TITLE" placeholder="Book Name" required>
@@ -232,86 +223,77 @@
           <button type="submit" id="submitBtn">Submit</button>
         </form>
       `;
-        const form = document.getElementById("responseForm");
-        const submitBtn = document.getElementById("submitBtn");
-        form.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          submitBtn.disabled = true;
-          statusText.textContent = "Sending...";
-          const formData = new FormData(form);
-          try {
-            const response = await fetch("https://api.web3forms.com/submit", {
-              method: "POST",
-              body: formData
-            });
-            const result = await response.json();
-            if (result.success) {
-              statusText.textContent = "Response sent!";
-              form.reset();
-            } else {
-              statusText.textContent = "Submission failed. Please try again.";
-            }
-          } catch (error) {
-            statusText.textContent = "Network error. Please try again.";
-          } finally {
-            submitBtn.disabled = false;
+
+      const form = document.getElementById("responseForm");
+      const submitBtn = document.getElementById("submitBtn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        statusText.textContent = "Sending...";
+        const formData = new FormData(form);
+
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formData
+          });
+          const result = await response.json();
+          if (result.success) {
+            statusText.textContent = "Response sent!";
+            form.reset();
+          } else {
+            statusText.textContent = "Submission failed. Please try again.";
           }
-        });
+        } catch (error) {
+          statusText.textContent = "Network error. Please try again.";
+        } finally {
+          submitBtn.disabled = false;
+        }
       });
-      document.getElementById("lb").addEventListener("click", () => {
-        resetViews();
-        mainh.textContent = "Contributor Leader Board";
-        mainp.textContent = "Top contributors to Cam's library:";
-        tbody.innerHTML = "";
-        leaderboard
-          .sort((a, b) => b.score - a.score)
-          .forEach((entry, index) => {
-            const row = document.createElement("tr");
-            row.innerHTML = `
+    });
+
+    document.getElementById("lb").addEventListener("click", () => {
+      resetViews();
+      mainh.textContent = "Contributor Leader Board";
+      mainp.textContent = "Top contributors to Cam's library:";
+
+      tbody.innerHTML = "";
+      leaderboard
+        .sort((a, b) => b.score - a.score)
+        .forEach((entry, index) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
             <td>#${index + 1}</td>
             <td>${entry.name}</td>
             <td>${entry.score}</td>
           `;
-            tbody.appendChild(row);
-          });
-        leaderboardTable.classList.remove("hidden");
-      });
-      document.getElementById("rm").addEventListener("click", () => {
-        resetViews();
-        mainh.textContent = "README Page";
-        mainp.textContent = "Instructions and notes for contributors:";
-        readmeText.textContent = `
-        ~From Books to Browser: The Story Behind This Website-
-        Welcome to the repository for this website! This project
-        is the direct result of a dedicated learning journey powered
-        by the programming books I recently requested and studied.
-        Every feature, layout, and line of logic here exists thanks
-        to the foundational knowledge these resources provided across
-        five core languages.
-        
-        ~How Each Language Shaped This Project
-        1.HTML (The Skeleton):** My HTML books taught me how to structure content semantically, build accessible forms, and organize the overall
-        layout so the site is clean, readable, and easy to navigate.
-        2.JavaScript (The Interactivity):** Diving into JS gave me the tools to bring the pages to life—handling user events, updating the DOM dynamically,
-        and creating a smooth, responsive experience in the browser.
-        3.Python (The Backend & Logic):** Through Python, I learned how to write clean, readable code for server-side logic, data processing, and automating
-        the behind-the-scenes tasks that keep everything running smoothly.
-        4.Java (Architecture & Structure):** Studying Java strengthened my grasp of object-oriented programming (OOP), design patterns, and building scalable,
-        structured systems that hold complex applications together.
-        5.C (Under-the-Hood Mastery):** Learning C gave me a deep appreciation for how computers actually work—understanding memory management, performance optimization,
-        and the low-level mechanics that all higher-level web technologies rely on.
-        
-        ~How This Website Was Born
-        Before picking up these books, building a complete website from scratch felt like a massive puzzle with missing pieces. By combining low-level programming concepts (C and Java),
-        versatile scripting and backend power (Python), and modern frontend web development (HTML and JavaScript), those pieces finally clicked together. 
-        
-        ~Closing Regards
-        This website isn't just a collection of web pages—it is a hands-on milestone documenting
-        what happens when theory meets practice. 
-        *Built with curiosity, late-night reading sessions, and a lot of trial and error.
-    `;
-        readmeSection.classList.remove("hidden");
-      });
-    </script>
-  </body>
+          tbody.appendChild(row);
+        });
+      leaderboardTable.classList.remove("hidden");
+    });
+
+document.getElementById("rm").addEventListener("click", () => {
+resetViews();
+readmeSection.innerHTML = og;
+mainh.textContent = "README Page";
+mainp.textContent = "Instructions and notes for contributors:";
+const currentReadmeText = document.getElementById("readmeText");
+currentReadmeText.textContent = `~From Books to Browser: The Story Behind This Website-
+Welcome to the repository for this website! This project is the direct result of a dedicated learning journey powered by the programming books I recently requested and studied. Every feature, layout, and line of logic here exists thanks to the foundational knowledge these resources provided across five core languages.
+~How Each Language Shaped This Project
+1. HTML (The Skeleton): My HTML books taught me how to structure content semantically, build accessible forms, and organize the overall layout so the site is clean, readable, and easy to navigate.
+2. JavaScript (The Interactivity): Diving into JS gave me the tools to bring the pages to life—handling user events, updating the DOM dynamically, and creating a smooth, responsive experience in the browser.
+3. Python (The Backend & Logic): Through Python, I learned how to write clean, readable code for server-side logic, data processing, and automating the behind-the-scenes tasks that keep everything running smoothly.
+4. Java (Architecture & Structure): Studying Java strengthened my grasp of object-oriented programming (OOP), design patterns, and building scalable, structured systems that hold complex applications together.
+5. C (Under-the-Hood Mastery): Learning C gave me a deep appreciation for how computers actually work—understanding memory management, performance optimization, and the low-level mechanics that all higher-level web technologies rely on.
+~How This Website Was Born
+Before picking up these books, building a complete website from scratch felt like a massive puzzle with missing pieces. By combining low-level programming concepts (C and Java), versatile scripting and backend power (Python), and modern frontend web development (HTML and JavaScript), those pieces finally clicked together.
+~Closing Regards
+This website isn't just a collection of web pages—it is a hands-on milestone documenting what happens when theory meets practice.
+*Built with curiosity, late-night reading sessions, and a lot of trial and error.`;
+readmeSection.classList.remove("hidden");
+});
+  </script>
+</body>
 </html>
