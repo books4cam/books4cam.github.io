@@ -85,7 +85,7 @@
       <button id="lb">Leader Board</button>
       <button id="Play" onclick="window.location.href='https://camssnakegame.github.io/'" ;>PlayAGame</button>
       <button id="rm">ReadMe</button>
-      <button id="rs">Read Code</button>
+      <button id="rs" onclick="dispsc();">Read Code</button>
     </div>
     <div id="readmeSection" class="hidden">
       <h2>README</h2>
@@ -170,7 +170,6 @@
           score: 1
         }
       ];
-      const fs = require('fs');
       const initialHeading = "Cam's Online Book List & More";
       const initialSubtext = "__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________";
       const mainh = document.getElementById("mainh");
@@ -186,7 +185,7 @@
       function dispsc() {
         mainh.textContent = "READCode Page";
         mainp.textContent = "The Code That Built This Page"
-        readmeText.textContent = fs.readFileSync('index.html', 'utf8');
+        readmeText.textContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       }
       function resetViews() {
         readmeSection.classList.add("hidden");
