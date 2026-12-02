@@ -25,8 +25,10 @@
     #cookieGame { display: flex; gap: 24px; min-height: 420px; color: #f5e6d3; background: #2c1e16; border-radius: 10px; overflow: hidden; }
     #cookieSide { flex: 1; min-width: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; }
     #cookieSide h2 { color: #ffcf87; }
-    #bigCookie { width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e4aa60, #a6692b); border: 8px solid #d28e46; box-shadow: inset -12px -12px #8a5425, 0 8px 20px #0008; cursor: pointer; }
+    #bigCookie { width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(ellipse at 25% 28%, #512d19 0 7px, transparent 8px), radial-gradient(ellipse at 65% 22%, #512d19 0 8px, transparent 9px), radial-gradient(ellipse at 46% 48%, #512d19 0 9px, transparent 10px), radial-gradient(ellipse at 76% 58%, #512d19 0 7px, transparent 8px), radial-gradient(ellipse at 28% 70%, #512d19 0 8px, transparent 9px), radial-gradient(ellipse at 58% 80%, #512d19 0 7px, transparent 8px), radial-gradient(circle at 35% 30%, #e4aa60, #a6692b); border: 8px solid #d28e46; box-shadow: inset -12px -12px #8a5425, 0 8px 20px #0008; cursor: pointer; }
     #bigCookie:active { transform: scale(.96); }
+    #dinoCanvas { background: linear-gradient(#f7fbff 0 78%, #fff 78%); image-rendering: pixelated; }
+    #subwayCanvas { width: min(100%, 400px); height: auto; background: #2b2d42; border-radius: 10px; touch-action: none; }
     #cookieStore { width: 290px; padding: 16px; background: #1f150f; }
     .upgrade { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; margin: 8px 0; border: 1px solid #715038; border-radius: 8px; cursor: pointer; }
     .upgrade:hover { background: #422e21; }
@@ -54,9 +56,10 @@ __Version-Alpha.2.1._______________</p>
   <main>
     <section id="gamesSection" class="hidden">
       <h2>Select a Game</h2>
-      <button data-game="snake">Snake (Game 3)</button>
-      <button data-game="cookie">Cookie (Game 2)</button>
-      <button data-game="dino">Dino (Game 1)</button>
+      <button data-game="snake">Snake</button>
+      <button data-game="cookie">Cookie Clicker</button>
+      <button data-game="dino">Dino</button>
+      <button data-game="subway">Subway Surfers</button>
       <button id="gameScoresBtn">Game High Scores</button>
       <div id="snakeGame" class="game-panel hidden">
         <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
@@ -76,6 +79,12 @@ __Version-Alpha.2.1._______________</p>
         <h2>Dino</h2>
         <canvas id="dinoCanvas" width="800" height="250" aria-label="Dino game"></canvas>
         <p>Press Space or Up to jump; Down to duck. Press Space to restart.</p>
+      </div>
+      <div id="subwayGame" class="game-panel hidden">
+        <h2>Subway Surfers</h2>
+        <p>Score: <strong id="subwayScore">0</strong> · Coins: <strong id="subwayCoins">0</strong> · Best: <strong id="subwayBest">0</strong></p>
+        <canvas id="subwayCanvas" width="400" height="600" aria-label="Subway Surfers game"></canvas>
+        <p>Use Left/Right to change lanes, Up to jump, Down to roll. Swipe on touch screens. Press Space to restart after Game Over.</p>
       </div>
     </section>
 
@@ -110,9 +119,9 @@ __Version-Alpha.2.1._______________</p>
       { title: 'Modern C by Jens Gustedt', href: 'https://inria.hal.science/hal-02383654v2/file/modernC.pdf' },
       { title: 'The Internet For Dummies', href: 'https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf' }
     ];
-    const contributors = [{ name: 'MsMcCrimmon', score: 3 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
+    const contributors = [{ name: 'MsMcCrimmon', score: 4 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
     const pageSections = ['gamesSection', 'booksSection', 'updateSection', 'readmeSection', 'scoreSection'];
-    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________' };
+    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_Cameron_Threadgill__\n__Version-Alpha.V_______________' };
     const $ = id => document.getElementById(id);
     let activeGame = '';
 
@@ -131,6 +140,7 @@ __Version-Alpha.2.1._______________</p>
       activeGame = '';
       clearInterval(snakeTimer);
       cancelAnimationFrame(dinoFrame);
+      cancelAnimationFrame(subwayFrame);
     }
     function showPage(title, subtitle, section = '') {
       stopGames();
@@ -171,7 +181,7 @@ __Version-Alpha.2.1._______________</p>
       document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
       $('scoreSection').classList.remove('hidden');
       const scores = getScores();
-      renderRows(['Dino', 'Snake', 'Cookie'].map(name => [name, Number(scores[name]) || 0]).sort((a, b) => b[1] - a[1]));
+      renderRows(['Dino', 'Snake', 'Cookie', 'Subway Surfers'].map(name => [name, Number(scores[name]) || 0]).sort((a, b) => b[1] - a[1]));
     };
     function renderRows(items) {
       const rows = $('scoreRows'); rows.replaceChildren();
@@ -203,6 +213,7 @@ __Version-Alpha.2.1._______________</p>
       if (name === 'snake') initSnake();
       if (name === 'cookie') { loadCookie(); drawCookieStore(); updateCookieDisplay(); }
       if (name === 'dino') startDino();
+      if (name === 'subway') startSubway();
     }
 
     // Snake
@@ -243,12 +254,48 @@ __Version-Alpha.2.1._______________</p>
       cancelAnimationFrame(dinoFrame); dinoStarted = false; dinoOver = false; dinoScore = 0; dinoSpeed = 5; dinoY = 0; dinoVy = 0; dinoObstacles = []; dinoTicks = 0; dinoDuck = false;
       runDino();
     }
+    function drawDinoSprite(y, ducking) {
+      dctx.fillStyle = '#535353';
+      if (ducking) {
+        dctx.fillRect(55, y + 7, 38, 18);
+        dctx.fillRect(82, y, 21, 17);
+        dctx.fillRect(96, y + 3, 9, 6);
+        dctx.fillStyle = '#fff';
+        dctx.fillRect(96, y + 3, 3, 3);
+        return;
+      }
+      dctx.fillRect(66, y, 20, 16);
+      dctx.fillRect(61, y + 12, 23, 21);
+      dctx.fillRect(55, y + 24, 16, 9);
+      dctx.fillRect(82, y + 7, 11, 6);
+      dctx.fillRect(80, y + 18, 8, 5);
+      dctx.fillStyle = '#fff';
+      dctx.fillRect(79, y + 4, 4, 4);
+      dctx.fillStyle = '#535353';
+      if (Math.floor(dinoTicks / 6) % 2 === 0) {
+        dctx.fillRect(64, y + 32, 6, 8);
+        dctx.fillRect(78, y + 32, 6, 5);
+      } else {
+        dctx.fillRect(64, y + 32, 6, 5);
+        dctx.fillRect(78, y + 32, 6, 8);
+      }
+    }
+    function drawCactus(x, height) {
+      const ground = 220, top = ground - height;
+      dctx.fillStyle = '#397b55';
+      dctx.fillRect(x + 7, top, 9, height);
+      dctx.fillRect(x, top + Math.min(15, height * .35), 8, 7);
+      dctx.fillRect(x, top + Math.min(15, height * .35), 5, Math.min(17, height * .45));
+      dctx.fillRect(x + 15, top + Math.min(23, height * .55), 8, 7);
+      dctx.fillRect(x + 18, top + Math.min(12, height * .3), 5, Math.min(18, height * .45));
+      dctx.fillStyle = '#69a878';
+      dctx.fillRect(x + 9, top + 3, 2, Math.max(0, height - 8));
+    }
     function runDino() {
       if (activeGame !== 'dino') return;
       dctx.clearRect(0, 0, 800, 250); dctx.strokeStyle = '#555'; dctx.beginPath(); dctx.moveTo(0, 220); dctx.lineTo(800, 220); dctx.stroke();
-      dctx.fillStyle = '#535353';
       const height = dinoDuck ? 25 : 40, y = 220 - height - dinoY;
-      dctx.fillRect(55, y, dinoDuck ? 48 : 38, height);
+      drawDinoSprite(y, dinoDuck);
       dctx.font = 'bold 20px monospace'; dctx.textAlign = 'right'; dctx.fillText('HI ' + String(dinoBest).padStart(5, '0') + '  ' + String(Math.floor(dinoScore)).padStart(5, '0'), 780, 32);
       if (!dinoStarted) { dctx.textAlign = 'center'; dctx.fillText('PRESS SPACE TO START', 400, 125); }
       if (dinoOver) { dctx.textAlign = 'center'; dctx.font = 'bold 26px monospace'; dctx.fillText('GAME OVER — PRESS SPACE', 400, 125); }
@@ -256,7 +303,7 @@ __Version-Alpha.2.1._______________</p>
         dinoTicks++; dinoScore += .15; dinoSpeed += .001;
         dinoVy -= .55; dinoY = Math.max(0, dinoY + dinoVy); if (dinoY === 0) dinoVy = 0;
         if (dinoTicks % Math.max(35, Math.floor(90 - dinoSpeed * 3)) === 0) dinoObstacles.push({ x: 800, h: 28 + Math.random() * 24 });
-        dinoObstacles.forEach(ob => { ob.x -= dinoSpeed; dctx.fillStyle = '#535353'; dctx.fillRect(ob.x, 220 - ob.h, 20, ob.h); });
+        dinoObstacles.forEach(ob => { ob.x -= dinoSpeed; drawCactus(ob.x, ob.h); });
         dinoObstacles = dinoObstacles.filter(ob => ob.x > -25);
         if (dinoObstacles.some(ob => ob.x < 90 && ob.x + 20 > 55 && dinoY < ob.h - (dinoDuck ? 0 : 7))) {
           dinoOver = true;
@@ -285,6 +332,136 @@ __Version-Alpha.2.1._______________</p>
       }
     });
     window.addEventListener('keyup', event => { if (event.code === 'ArrowDown') dinoDuck = false; });
+
+    // Subway Surfers
+    const subwayCanvas = $('subwayCanvas'), subwayCtx = subwayCanvas.getContext('2d');
+    const subwayLanes = [90, 200, 310];
+    let subwayFrame = 0, subwayActive = false, subwayOver = false;
+    let subwayScore = 0, subwayCoins = 0, subwaySpeed = 5, subwayTrackOffset = 0, subwaySpawnDistance = 0;
+    let subwayPlayer = { lane: 1, x: subwayLanes[1], y: 480, state: 'running', actionTimer: 0 };
+    let subwayObstacles = [], subwayCoinItems = [];
+    $('subwayBest').textContent = Number(getScores()['Subway Surfers']) || 0;
+
+    function startSubway() {
+      cancelAnimationFrame(subwayFrame);
+      subwayActive = true; subwayOver = false;
+      subwayScore = 0; subwayCoins = 0; subwaySpeed = 5; subwayTrackOffset = 0; subwaySpawnDistance = 0;
+      subwayPlayer = { lane: 1, x: subwayLanes[1], y: 480, state: 'running', actionTimer: 0 };
+      subwayObstacles = []; subwayCoinItems = [];
+      $('subwayScore').textContent = '0'; $('subwayCoins').textContent = '0';
+      subwayFrame = requestAnimationFrame(runSubway);
+    }
+    function endSubway() {
+      subwayOver = true; subwayActive = false;
+      saveScore('Subway Surfers', Math.floor(subwayScore));
+      $('subwayBest').textContent = Number(getScores()['Subway Surfers']) || 0;
+      drawSubway();
+      subwayCtx.fillStyle = '#fff'; subwayCtx.textAlign = 'center';
+      subwayCtx.font = 'bold 30px system-ui'; subwayCtx.fillText('GAME OVER', 200, 270);
+      subwayCtx.font = '16px system-ui'; subwayCtx.fillText('Press Space to restart', 200, 305);
+    }
+    function spawnSubwayWave() {
+      const lane = Math.floor(Math.random() * 3);
+      const type = ['train', 'barrier', 'highgate'][Math.floor(Math.random() * 3)];
+      subwayObstacles.push({ lane, x: subwayLanes[lane], y: -90, type, width: type === 'train' ? 68 : 74, height: type === 'train' ? 130 : 38 });
+      const coinLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+      for (let i = 0; i < 4; i++) subwayCoinItems.push({ x: subwayLanes[coinLane], y: -50 - i * 42 });
+    }
+    function updateSubway() {
+      subwayScore += subwaySpeed * 0.05;
+      subwaySpeed += 0.0015;
+      subwayTrackOffset = (subwayTrackOffset + subwaySpeed) % 40;
+      subwayPlayer.x += (subwayLanes[subwayPlayer.lane] - subwayPlayer.x) * 0.25;
+      if (subwayPlayer.actionTimer > 0 && --subwayPlayer.actionTimer === 0) subwayPlayer.state = 'running';
+      subwaySpawnDistance -= subwaySpeed;
+      if (subwaySpawnDistance <= 0) { spawnSubwayWave(); subwaySpawnDistance = 260; }
+      for (let i = subwayObstacles.length - 1; i >= 0; i--) {
+        const obstacle = subwayObstacles[i]; obstacle.y += subwaySpeed;
+        const hitX = Math.abs(subwayPlayer.x - obstacle.x) < (44 + obstacle.width) / 2 - 12;
+        const hitY = Math.abs(subwayPlayer.y - obstacle.y) < (50 + obstacle.height) / 2 - 10;
+        if (hitX && hitY && (obstacle.type === 'train' || (obstacle.type === 'barrier' && subwayPlayer.state !== 'jumping') || (obstacle.type === 'highgate' && subwayPlayer.state !== 'rolling'))) {
+          endSubway(); return;
+        }
+        if (obstacle.y > 750) subwayObstacles.splice(i, 1);
+      }
+      for (let i = subwayCoinItems.length - 1; i >= 0; i--) {
+        const coin = subwayCoinItems[i]; coin.y += subwaySpeed;
+        if (Math.hypot(subwayPlayer.x - coin.x, subwayPlayer.y - coin.y) < 35) {
+          subwayCoins++; subwayScore += 25; subwayCoinItems.splice(i, 1);
+        } else if (coin.y > 650) subwayCoinItems.splice(i, 1);
+      }
+      $('subwayScore').textContent = Math.floor(subwayScore);
+      $('subwayCoins').textContent = subwayCoins;
+    }
+    function drawSubway() {
+      const ctx = subwayCtx;
+      const background = ctx.createLinearGradient(0, 0, 0, 600);
+      background.addColorStop(0, '#343750'); background.addColorStop(1, '#202235');
+      ctx.fillStyle = background; ctx.fillRect(0, 0, 400, 600);
+      subwayLanes.forEach(x => {
+        ctx.strokeStyle = '#777b91'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x - 23, 0); ctx.lineTo(x - 23, 600); ctx.moveTo(x + 23, 0); ctx.lineTo(x + 23, 600); ctx.stroke();
+        ctx.fillStyle = '#55596e';
+        for (let y = subwayTrackOffset - 40; y < 600; y += 40) ctx.fillRect(x - 29, y, 58, 8);
+      });
+      subwayCoinItems.forEach(coin => {
+        subwayCtx.fillStyle = '#ffd166'; subwayCtx.beginPath(); subwayCtx.arc(coin.x, coin.y, 11, 0, Math.PI * 2); subwayCtx.fill();
+        subwayCtx.strokeStyle = '#f4a261'; subwayCtx.lineWidth = 3; subwayCtx.stroke();
+      });
+      subwayObstacles.forEach(obstacle => {
+        const x = obstacle.x, y = obstacle.y;
+        if (obstacle.type === 'train') {
+          subwayCtx.fillStyle = '#ef476f'; subwayCtx.fillRect(x - 34, y - 65, 68, 130);
+          subwayCtx.fillStyle = '#118ab2'; subwayCtx.fillRect(x - 25, y + 25, 50, 22);
+          subwayCtx.fillStyle = '#f8f9fa'; subwayCtx.fillRect(x - 26, y - 53, 8, 8); subwayCtx.fillRect(x + 18, y - 53, 8, 8);
+        } else if (obstacle.type === 'barrier') {
+          subwayCtx.fillStyle = '#f77f00'; subwayCtx.fillRect(x - 37, y - 10, 74, 20);
+          subwayCtx.fillStyle = '#fff'; subwayCtx.fillRect(x - 24, y - 10, 12, 20); subwayCtx.fillRect(x + 12, y - 10, 12, 20);
+        } else {
+          subwayCtx.fillStyle = '#8d99ae'; subwayCtx.fillRect(x - 37, y - 25, 10, 45); subwayCtx.fillRect(x + 27, y - 25, 10, 45);
+          subwayCtx.fillStyle = '#06d6a0'; subwayCtx.fillRect(x - 37, y - 25, 74, 22);
+        }
+      });
+      const player = subwayPlayer;
+      subwayCtx.save(); subwayCtx.translate(player.x, player.y);
+      const scale = player.state === 'jumping' ? 1.3 : player.state === 'rolling' ? 0.65 : 1;
+      subwayCtx.scale(scale, scale);
+      subwayCtx.fillStyle = player.state === 'rolling' ? '#9b5de5' : '#00bbf9';
+      subwayCtx.beginPath(); subwayCtx.roundRect(-20, -20, 40, 40, 9); subwayCtx.fill();
+      subwayCtx.fillStyle = '#fee440'; subwayCtx.beginPath(); subwayCtx.arc(0, -6, 12, 0, Math.PI * 2); subwayCtx.fill();
+      subwayCtx.restore();
+    }
+    function runSubway() {
+      if (!subwayActive || activeGame !== 'subway') return;
+      updateSubway();
+      if (!subwayOver) { drawSubway(); subwayFrame = requestAnimationFrame(runSubway); }
+    }
+    function moveSubwayPlayer(direction) {
+      subwayPlayer.lane = Math.max(0, Math.min(2, subwayPlayer.lane + direction));
+    }
+    function subwayAction(action) {
+      if (action === 'jump' && subwayPlayer.state === 'running') { subwayPlayer.state = 'jumping'; subwayPlayer.actionTimer = 38; }
+      if (action === 'roll' && subwayPlayer.state !== 'rolling') { subwayPlayer.state = 'rolling'; subwayPlayer.actionTimer = 35; }
+    }
+    window.addEventListener('keydown', event => {
+      if (activeGame !== 'subway') return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
+      if (subwayOver && event.code === 'Space') { startSubway(); return; }
+      if (event.code === 'ArrowLeft' || event.key.toLowerCase() === 'a') moveSubwayPlayer(-1);
+      else if (event.code === 'ArrowRight' || event.key.toLowerCase() === 'd') moveSubwayPlayer(1);
+      else if (event.code === 'ArrowUp' || event.key.toLowerCase() === 'w' || event.code === 'Space') subwayAction('jump');
+      else if (event.code === 'ArrowDown' || event.key.toLowerCase() === 's') subwayAction('roll');
+    });
+    let subwayTouchX = 0, subwayTouchY = 0;
+    subwayCanvas.addEventListener('touchstart', event => {
+      subwayTouchX = event.changedTouches[0].clientX; subwayTouchY = event.changedTouches[0].clientY;
+    }, { passive: true });
+    subwayCanvas.addEventListener('touchend', event => {
+      if (activeGame !== 'subway') return;
+      const dx = event.changedTouches[0].clientX - subwayTouchX, dy = event.changedTouches[0].clientY - subwayTouchY;
+      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 30) moveSubwayPlayer(1); else if (dx < -30) moveSubwayPlayer(-1); }
+      else if (dy < -30) subwayAction('jump'); else if (dy > 30) subwayAction('roll');
+    }, { passive: true });
 
     // Cookie Clicker
     const upgrades = [
