@@ -6,7 +6,12 @@
   <title>Books for Cam</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 32px auto; padding: 20px; line-height: 1.5; color: #202734; }
+    body { font-family: system-ui, sans-serif; max-width: none; min-height: 100vh; margin: 0; padding: 16px; display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); align-items: start; gap: 22px; line-height: 1.5; color: #202734; }
+    header { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 14px; border-radius: 12px; background: #f3f5f8; }
+    header h1 { font-size: 1.35rem; line-height: 1.25; }
+    header nav { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+    header nav button { width: 100%; margin: 0; text-align: left; }
+    main { min-width: 0; width: 100%; max-width: 1100px; margin: 0 auto; }
     button, .btn { display: inline-block; padding: 10px 16px; margin: 4px 4px 12px 0; color: white; background: #1769d2; border: 0; border-radius: 6px; font: inherit; text-decoration: none; cursor: pointer; }
     button:hover, .btn:hover { background: #0d4fa6; }
     button:disabled { opacity: .6; cursor: wait; }
@@ -19,6 +24,12 @@
     th:last-child, td:last-child { text-align: right; }
     tr:nth-child(even) { background: #f5f7fa; }
     .game-panel { margin-top: 18px; padding: 20px; border-radius: 10px; background: #f3f5f8; }
+    #minerPanel { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: stretch; }
+    .miner-card { padding: 16px; border-radius: 10px; background: #202a35; color: #f6f7f9; }
+    .miner-card h3 { color: #ffd166; margin-bottom: 8px; }
+    #mineTap { min-height: 110px; width: 100%; font-size: 1.2rem; background: #c77d18; }
+    #hillCanvas { width: 100%; height: auto; background: linear-gradient(#7ec8ff, #e7f6ff 70%, #7dbb53 70%); border-radius: 8px; touch-action: none; }
+    .hill-hud { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700; }
     .game-panel canvas { display: block; width: 100%; max-width: 100%; height: auto; margin: 12px auto; }
     #dinoCanvas { background: #fff; border-bottom: 2px solid #555; }
     #snakeCanvas { max-width: min(100%, 400px); aspect-ratio: 1; }
@@ -30,11 +41,12 @@
     body:fullscreen main { max-width: 1000px; margin: 0 auto; }
     body:fullscreen .game-panel { max-width: 100%; }
     body:fullscreen #subwayCanvas { max-height: 68vh; width: auto; }
-    @media (max-width: 620px) {
-      body { margin: 0 auto; padding: 12px; }
-      header h1 { font-size: 1.55rem; }
-      nav { display: flex; flex-wrap: wrap; gap: 4px; }
-      nav button { flex: 1 1 42%; margin: 2px; padding: 10px 8px; }
+    @media (max-width: 760px) {
+      body { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
+      header { position: static; max-height: none; padding: 10px; }
+      header h1 { font-size: 1.35rem; }
+      header nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      header nav button { width: 100%; margin: 0; padding: 9px 8px; text-align: center; }
       .game-panel { padding: 12px; }
       #snakeCanvas { width: min(100%, 400px); }
       #dinoCanvas { width: 100%; }
@@ -84,6 +96,8 @@ __Version-Alpha.2.1._______________</p>
       <button data-game="cookie">Cookie (Game 2)</button>
       <button data-game="dino">Dino (Game 1)</button>
       <button data-game="subway">Subway Surfers (Game 4)</button>
+      <button data-game="miner">Idle Miner (Game 5)</button>
+      <button data-game="hill">Hill Climb Racing (Game 6)</button>
       <button id="gameScoresBtn">Game High Scores</button>
       <div id="snakeGame" class="game-panel hidden">
         <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
@@ -114,6 +128,27 @@ __Version-Alpha.2.1._______________</p>
           <button type="button" data-touch-game="dino" data-touch-action="duck">Hold to duck</button>
         </div>
         <p>Press Space or Up to jump; Down to duck. Press Space to restart.</p>
+      </div>
+      <div id="minerGame" class="game-panel hidden">
+        <h2>Idle Miner Tycoon</h2>
+        <p>Upgrade your mine and build passive income. Your progress saves in this browser.</p>
+        <div id="minerPanel">
+          <div class="miner-card"><h3>Mine Shaft</h3><p>Cash: <strong id="minerCash">0</strong></p><p>Income: <strong id="minerRate">0</strong> / second</p><button id="mineTap" type="button">⛏️ Mine for cash</button></div>
+          <div class="miner-card"><h3>Upgrade mine</h3><p>Increase your earnings per click and passive income.</p><p>Upgrade cost: <strong id="minerCost">25</strong></p><button id="minerUpgrade" type="button">Buy Upgrade</button></div>
+          <div class="miner-card"><h3>Auto Miner</h3><p>Hire workers to mine automatically over time.</p><p>Hire cost: <strong id="minerWorkerCost">100</strong></p><button id="minerHire" type="button">Hire Worker</button><button id="minerReset" type="button">Reset Miner Save</button></div>
+        </div>
+      </div>
+      <div id="hillGame" class="game-panel hidden">
+        <h2>Hill Climb Racing</h2>
+        <p class="hill-hud">Distance: <span id="hillDistance">0</span> m · Coins: <span id="hillCoins">0</span> · Fuel: <span id="hillFuel">100</span>% · Best: <span id="hillBest">0</span> m</p>
+        <canvas id="hillCanvas" width="800" height="360" aria-label="Hill Climb Racing game"></canvas>
+        <div class="mobile-controls" aria-label="Hill Climb touch controls">
+          <button type="button" data-touch-game="hill" data-touch-action="brake">◀ Brake</button>
+          <button type="button" data-touch-game="hill" data-touch-action="gas">Gas ▶</button>
+          <button type="button" data-touch-game="hill" data-touch-action="restart">Restart</button>
+        </div>
+        <p>Hold Right / D or Gas to accelerate. Hold Left / A or Brake to slow down and rotate in the air. Collect coins and reach fuel cans.</p>
+        <p id="hillMessage" aria-live="polite">Press Gas to begin.</p>
       </div>
       <div id="subwayGame" class="game-panel hidden">
         <h2>Subway Surfers</h2>
@@ -183,6 +218,9 @@ __Version-Alpha.2.1._______________</p>
       clearInterval(snakeTimer);
       cancelAnimationFrame(dinoFrame);
       cancelAnimationFrame(subwayFrame);
+      clearInterval(minerTimer);
+      cancelAnimationFrame(hillFrame);
+      hillKeys.gas = false; hillKeys.brake = false;
     }
     function showPage(title, subtitle, section = '') {
       stopGames();
@@ -236,7 +274,7 @@ __Version-Alpha.2.1._______________</p>
       document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
       $('scoreSection').classList.remove('hidden');
       const scores = getScores();
-      renderRows(['Dino', 'Snake', 'Cookie', 'Subway Surfers'].map(name => [name, Number(scores[name]) || 0]).sort((a, b) => b[1] - a[1]));
+      renderRows(['Dino', 'Snake', 'Cookie', 'Subway Surfers', 'Idle Miner', 'Hill Climb Racing'].map(name => [name, Number(scores[name]) || 0]).sort((a, b) => b[1] - a[1]));
     };
     function renderRows(items) {
       const rows = $('scoreRows'); rows.replaceChildren();
@@ -269,7 +307,110 @@ __Version-Alpha.2.1._______________</p>
       if (name === 'cookie') { loadCookie(); drawCookieStore(); updateCookieDisplay(); }
       if (name === 'dino') startDino();
       if (name === 'subway') startSubway();
+      if (name === 'miner') startMiner();
+      if (name === 'hill') startHill();
     }
+
+    // Idle Miner (Game 5)
+    const minerDefault = { cash: 0, clickValue: 1, upgradeCost: 25, workers: 0, workerCost: 100 };
+    let minerState = { ...minerDefault }, minerTimer = null;
+    function loadMiner() {
+      try { minerState = { ...minerDefault, ...JSON.parse(localStorage.getItem('idleMinerSave') || '{}') }; }
+      catch { minerState = { ...minerDefault }; }
+    }
+    function saveMiner() { localStorage.setItem('idleMinerSave', JSON.stringify(minerState)); }
+    function updateMiner() {
+      $('minerCash').textContent = Math.floor(minerState.cash).toLocaleString();
+      $('minerRate').textContent = (minerState.workers * 2).toLocaleString();
+      $('minerCost').textContent = minerState.upgradeCost.toLocaleString();
+      $('minerWorkerCost').textContent = minerState.workerCost.toLocaleString();
+      $('minerUpgrade').disabled = minerState.cash < minerState.upgradeCost;
+      $('minerHire').disabled = minerState.cash < minerState.workerCost;
+      saveScore('Idle Miner', Math.floor(minerState.cash));
+    }
+    function startMiner() {
+      loadMiner(); updateMiner();
+      minerTimer = setInterval(() => {
+        if (activeGame !== 'miner') return;
+        minerState.cash += minerState.workers * 2;
+        updateMiner(); saveMiner();
+      }, 1000);
+    }
+    $('mineTap').onclick = () => { if (activeGame !== 'miner') return; minerState.cash += minerState.clickValue; updateMiner(); saveMiner(); };
+    $('minerUpgrade').onclick = () => {
+      if (activeGame !== 'miner' || minerState.cash < minerState.upgradeCost) return;
+      minerState.cash -= minerState.upgradeCost; minerState.clickValue *= 2;
+      minerState.upgradeCost = Math.ceil(minerState.upgradeCost * 1.8); updateMiner(); saveMiner();
+    };
+    $('minerHire').onclick = () => {
+      if (activeGame !== 'miner' || minerState.cash < minerState.workerCost) return;
+      minerState.cash -= minerState.workerCost; minerState.workers++;
+      minerState.workerCost = Math.ceil(minerState.workerCost * 1.7); updateMiner(); saveMiner();
+    };
+    $('minerReset').onclick = () => {
+      if (confirm('Reset your Idle Miner save?')) { minerState = { ...minerDefault }; saveMiner(); updateMiner(); }
+    };
+
+    // Hill Climb Racing (Game 6)
+    const hillCanvas = $('hillCanvas'), hillCtx = hillCanvas.getContext('2d');
+    let hillFrame = 0, hillKeys = { gas: false, brake: false };
+    let hill = { x: 80, y: 0, vx: 0, vy: 0, angle: 0, fuel: 100, coins: 0, over: false, distance: 0, best: Number(getScores()['Hill Climb Racing']) || 0 };
+    function hillHeight(x) { return 260 + Math.sin(x * 0.012) * 48 + Math.sin(x * 0.004) * 42; }
+    function startHill() {
+      cancelAnimationFrame(hillFrame);
+      hill = { x: 80, y: hillHeight(80) - 28, vx: 0, vy: 0, angle: 0, fuel: 100, coins: 0, over: false, distance: 0, best: Number(getScores()['Hill Climb Racing']) || 0 };
+      $('hillMessage').textContent = 'Hold Gas to drive. Avoid running out of fuel.';
+      hillFrame = requestAnimationFrame(runHill);
+    }
+    function endHill(message) {
+      hill.over = true; hillKeys.gas = false; hillKeys.brake = false;
+      hill.best = Math.max(hill.best, hill.distance);
+      saveScore('Hill Climb Racing', hill.best);
+      $('hillMessage').textContent = `${message} Press Restart to try again.`;
+    }
+    function drawHill() {
+      const ctx = hillCtx, offset = Math.max(0, hill.x - 180);
+      const sky = ctx.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, '#79c9ff'); sky.addColorStop(1, '#e8f7ff');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, 800, 360);
+      ctx.fillStyle = '#6cab4d'; ctx.beginPath(); ctx.moveTo(0, 360);
+      for (let sx = 0; sx <= 820; sx += 10) ctx.lineTo(sx, hillHeight(sx + offset));
+      ctx.lineTo(800, 360); ctx.fill();
+      const carX = hill.x - offset, ground = hillHeight(hill.x);
+      ctx.save(); ctx.translate(carX, Math.min(hill.y, ground - 22)); ctx.rotate(hill.angle);
+      ctx.fillStyle = '#e74c3c'; ctx.fillRect(-30, -16, 60, 18);
+      ctx.fillStyle = '#f1c40f'; ctx.fillRect(-13, -29, 24, 15);
+      ctx.fillStyle = '#222'; [-21, 20].forEach(wx => { ctx.beginPath(); ctx.arc(wx, 5, 9, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 19px system-ui'; ctx.fillText('⛽ ' + Math.ceil(hill.fuel) + '%', 18, 32);
+      $('hillDistance').textContent = hill.distance; $('hillCoins').textContent = hill.coins;
+      $('hillFuel').textContent = Math.ceil(hill.fuel); $('hillBest').textContent = hill.best;
+    }
+    function runHill() {
+      if (activeGame !== 'hill') return;
+      if (!hill.over) {
+        const ground = hillHeight(hill.x);
+        hill.vy += 0.38;
+        if (hill.y >= ground - 28) { hill.y = ground - 28; hill.vy = 0; hill.angle += (Math.atan2(hillHeight(hill.x + 14) - hillHeight(hill.x - 14), 28) - hill.angle) * 0.12; }
+        else hill.angle += (hillKeys.gas ? -0.025 : hillKeys.brake ? 0.025 : 0);
+        if (hillKeys.gas && hill.fuel > 0) { hill.vx += 0.12; hill.fuel = Math.max(0, hill.fuel - 0.035); }
+        if (hillKeys.brake) hill.vx = Math.max(-1, hill.vx - 0.08);
+        hill.vx *= 0.992; hill.x = Math.max(80, hill.x + hill.vx); hill.y += hill.vy;
+        hill.distance = Math.max(hill.distance, Math.floor((hill.x - 80) / 8));
+        if (Math.floor(hill.x / 260) > hill.coins) { hill.coins++; saveScore('Hill Climb Racing', hill.distance); }
+        if (hill.fuel <= 0 || hill.y > 380) endHill(hill.fuel <= 0 ? 'Out of fuel!' : 'Crash!');
+      }
+      drawHill(); hillFrame = requestAnimationFrame(runHill);
+    }
+    window.addEventListener('keydown', event => {
+      if (activeGame !== 'hill') return;
+      if (['ArrowRight', 'ArrowLeft', 'KeyD', 'KeyA'].includes(event.code)) event.preventDefault();
+      if (event.code === 'ArrowRight' || event.code === 'KeyD') hillKeys.gas = true;
+      if (event.code === 'ArrowLeft' || event.code === 'KeyA') hillKeys.brake = true;
+    });
+    window.addEventListener('keyup', event => {
+      if (event.code === 'ArrowRight' || event.code === 'KeyD') hillKeys.gas = false;
+      if (event.code === 'ArrowLeft' || event.code === 'KeyA') hillKeys.brake = false;
+    });
 
     // Snake
     const snakeCanvas = $('snakeCanvas'), snakeCtx = snakeCanvas.getContext('2d');
@@ -390,6 +531,16 @@ __Version-Alpha.2.1._______________</p>
 
     document.querySelectorAll('[data-touch-game]').forEach(button => {
       const { touchGame, touchAction } = button.dataset;
+      if (touchGame === 'hill' && ['gas', 'brake'].includes(touchAction)) {
+        const setPressed = pressed => { if (activeGame === 'hill') hillKeys[touchAction] = pressed; };
+        button.addEventListener('pointerdown', event => { event.preventDefault(); button.setPointerCapture(event.pointerId); setPressed(true); });
+        ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach(type => button.addEventListener(type, () => setPressed(false)));
+        return;
+      }
+      if (touchGame === 'hill' && touchAction === 'restart') {
+        button.addEventListener('click', () => { if (activeGame === 'hill') startHill(); });
+        return;
+      }
       if (touchGame === 'dino' && touchAction === 'duck') {
         const releaseDuck = () => { dinoDuck = false; };
         button.addEventListener('pointerdown', event => { event.preventDefault(); if (activeGame === 'dino') dinoDuck = true; });
