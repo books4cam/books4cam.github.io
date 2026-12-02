@@ -19,8 +19,31 @@
     th:last-child, td:last-child { text-align: right; }
     tr:nth-child(even) { background: #f5f7fa; }
     .game-panel { margin-top: 18px; padding: 20px; border-radius: 10px; background: #f3f5f8; }
-    .game-panel canvas { display: block; max-width: 100%; margin: 12px auto; }
+    .game-panel canvas { display: block; width: 100%; max-width: 100%; height: auto; margin: 12px auto; }
     #dinoCanvas { background: #fff; border-bottom: 2px solid #555; }
+    #snakeCanvas { max-width: min(100%, 400px); aspect-ratio: 1; }
+    .mobile-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px auto; }
+    .mobile-controls button { min-width: 58px; min-height: 48px; margin: 0; touch-action: manipulation; }
+    #fullscreenBtn { background: #43546b; }
+    #fullscreenBtn:hover { background: #2e3d52; }
+    body:fullscreen { max-width: none; width: 100%; min-height: 100%; margin: 0; padding: 18px; overflow: auto; }
+    body:fullscreen main { max-width: 1000px; margin: 0 auto; }
+    body:fullscreen .game-panel { max-width: 100%; }
+    body:fullscreen #subwayCanvas { max-height: 68vh; width: auto; }
+    @media (max-width: 620px) {
+      body { margin: 0 auto; padding: 12px; }
+      header h1 { font-size: 1.55rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px; }
+      nav button { flex: 1 1 42%; margin: 2px; padding: 10px 8px; }
+      .game-panel { padding: 12px; }
+      #snakeCanvas { width: min(100%, 400px); }
+      #dinoCanvas { width: 100%; }
+      #subwayCanvas { width: min(100%, 400px); }
+      #cookieGame { min-height: 0; }
+      #cookieSide { min-width: 0; }
+      #bigCookie { width: min(210px, 58vw); height: auto; aspect-ratio: 1; }
+      #cookieStore { width: 100%; }
+    }
     #snakeCanvas { background: #000; border: 4px solid #333; }
     #cookieGame { display: flex; gap: 24px; min-height: 420px; color: #f5e6d3; background: #2c1e16; border-radius: 10px; overflow: hidden; }
     #cookieSide { flex: 1; min-width: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; }
@@ -48,6 +71,7 @@ __Version-Alpha.2.1._______________</p>
       <button id="updateBtn">Update Books</button>
       <button id="contributorsBtn">Contributor Leaderboard</button>
       <button id="gamesBtn">Play a Game</button>
+      <button id="fullscreenBtn" type="button" aria-label="Enter fullscreen">Fullscreen</button>
       <button id="readmeBtn">ReadMe</button>
       <button id="sourceBtn">Read Code</button>
     </nav>
@@ -56,14 +80,21 @@ __Version-Alpha.2.1._______________</p>
   <main>
     <section id="gamesSection" class="hidden">
       <h2>Select a Game</h2>
-      <button data-game="snake">Snake</button>
-      <button data-game="cookie">Cookie Clicker</button>
-      <button data-game="dino">Dino</button>
-      <button data-game="subway">Subway Surfers</button>
+      <button data-game="snake">Snake (Game 3)</button>
+      <button data-game="cookie">Cookie (Game 2)</button>
+      <button data-game="dino">Dino (Game 1)</button>
+      <button data-game="subway">Subway Surfers (Game 4)</button>
       <button id="gameScoresBtn">Game High Scores</button>
       <div id="snakeGame" class="game-panel hidden">
         <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
         <canvas id="snakeCanvas" width="400" height="400" aria-label="Snake game board"></canvas>
+        <div class="mobile-controls" aria-label="Snake touch controls">
+          <button type="button" data-touch-game="snake" data-touch-action="up" aria-label="Move up">▲</button>
+          <button type="button" data-touch-game="snake" data-touch-action="left" aria-label="Move left">◀</button>
+          <button type="button" data-touch-game="snake" data-touch-action="down" aria-label="Move down">▼</button>
+          <button type="button" data-touch-game="snake" data-touch-action="right" aria-label="Move right">▶</button>
+          <button type="button" data-touch-game="snake" data-touch-action="restart">Restart</button>
+        </div>
         <p>Use arrow keys or WASD. Press Space to restart after Game Over.</p>
         <p id="snakeMessage" aria-live="polite"></p>
       </div>
@@ -78,12 +109,23 @@ __Version-Alpha.2.1._______________</p>
       <div id="dinoGame" class="game-panel hidden">
         <h2>Dino</h2>
         <canvas id="dinoCanvas" width="800" height="250" aria-label="Dino game"></canvas>
+        <div class="mobile-controls" aria-label="Dino touch controls">
+          <button type="button" data-touch-game="dino" data-touch-action="jump">Jump</button>
+          <button type="button" data-touch-game="dino" data-touch-action="duck">Hold to duck</button>
+        </div>
         <p>Press Space or Up to jump; Down to duck. Press Space to restart.</p>
       </div>
       <div id="subwayGame" class="game-panel hidden">
         <h2>Subway Surfers</h2>
         <p>Score: <strong id="subwayScore">0</strong> · Coins: <strong id="subwayCoins">0</strong> · Best: <strong id="subwayBest">0</strong></p>
         <canvas id="subwayCanvas" width="400" height="600" aria-label="Subway Surfers game"></canvas>
+        <div class="mobile-controls" aria-label="Subway Surfers touch controls">
+          <button type="button" data-touch-game="subway" data-touch-action="left" aria-label="Move left">◀</button>
+          <button type="button" data-touch-game="subway" data-touch-action="jump">Jump</button>
+          <button type="button" data-touch-game="subway" data-touch-action="roll">Roll</button>
+          <button type="button" data-touch-game="subway" data-touch-action="right" aria-label="Move right">▶</button>
+          <button type="button" data-touch-game="subway" data-touch-action="restart">Restart</button>
+        </div>
         <p>Use Left/Right to change lanes, Up to jump, Down to roll. Swipe on touch screens. Press Space to restart after Game Over.</p>
       </div>
     </section>
@@ -119,9 +161,9 @@ __Version-Alpha.2.1._______________</p>
       { title: 'Modern C by Jens Gustedt', href: 'https://inria.hal.science/hal-02383654v2/file/modernC.pdf' },
       { title: 'The Internet For Dummies', href: 'https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf' }
     ];
-    const contributors = [{ name: 'MsMcCrimmon', score: 4 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
+    const contributors = [{ name: 'MsMcCrimmon', score: 3 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
     const pageSections = ['gamesSection', 'booksSection', 'updateSection', 'readmeSection', 'scoreSection'];
-    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_Cameron_Threadgill__\n__Version-Alpha.V_______________' };
+    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________' };
     const $ = id => document.getElementById(id);
     let activeGame = '';
 
@@ -152,7 +194,20 @@ __Version-Alpha.2.1._______________</p>
       if (section) $(section).classList.remove('hidden');
     }
     $('homeBtn').onclick = () => showPage(headings.main, headings.sub);
-    $('gamesBtn').onclick = () => showPage('Games Page', 'Choose Snake (3), Cookie (2), or Dino (1).', 'gamesSection');
+    $('fullscreenBtn').addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        $('statusText').textContent = 'Fullscreen is not available in this browser.';
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFullscreen = Boolean(document.fullscreenElement);
+      $('fullscreenBtn').textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+      $('fullscreenBtn').setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
+    });
+    $('gamesBtn').onclick = () => showPage('Games Page', 'Choose Snake (3), Cookie (2), Dino (1), or Subway Surfers (4).', 'gamesSection');
     $('booksBtn').onclick = () => {
       showPage('Welcome BOOKSFORCAM Online Webpage', 'Developed By Cameron Threadgill.', 'booksSection');
       $('top1').textContent = 'Cam’s Software Development Reference Library Book List';
@@ -332,6 +387,38 @@ __Version-Alpha.2.1._______________</p>
       }
     });
     window.addEventListener('keyup', event => { if (event.code === 'ArrowDown') dinoDuck = false; });
+
+    document.querySelectorAll('[data-touch-game]').forEach(button => {
+      const { touchGame, touchAction } = button.dataset;
+      if (touchGame === 'dino' && touchAction === 'duck') {
+        const releaseDuck = () => { dinoDuck = false; };
+        button.addEventListener('pointerdown', event => { event.preventDefault(); if (activeGame === 'dino') dinoDuck = true; });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => button.addEventListener(type, releaseDuck));
+        return;
+      }
+      button.addEventListener('click', () => {
+        if (activeGame !== touchGame) return;
+        if (touchGame === 'snake') {
+          if (touchAction === 'restart' && snakeOver) { initSnake(); return; }
+          const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+          const direction = directions[touchAction];
+          if (!direction) return;
+          const [dx, dy] = direction;
+          if (dx === 0 && sx === 0) { nsx = dx; nsy = dy; }
+          if (dy === 0 && sy === 0) { nsx = dx; nsy = dy; }
+        } else if (touchGame === 'dino' && touchAction === 'jump') {
+          if (!dinoStarted) dinoStarted = true;
+          else if (dinoOver) startDino();
+          else if (dinoY === 0) dinoVy = 10;
+        } else if (touchGame === 'subway') {
+          if (touchAction === 'restart' && subwayOver) startSubway();
+          else if (touchAction === 'left') moveSubwayPlayer(-1);
+          else if (touchAction === 'right') moveSubwayPlayer(1);
+          else if (touchAction === 'jump') subwayAction('jump');
+          else if (touchAction === 'roll') subwayAction('roll');
+        }
+      });
+    });
 
     // Subway Surfers
     const subwayCanvas = $('subwayCanvas'), subwayCtx = subwayCanvas.getContext('2d');
