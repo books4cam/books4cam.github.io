@@ -1,1005 +1,177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Books for Cam</title>
+  <title>Books for Cam · Galaxy Arcade</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, sans-serif; max-width: none; min-height: 100vh; margin: 0; padding: 16px; display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); align-items: start; gap: 22px; line-height: 1.5; color: #202734; }
-    header { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 14px; border-radius: 12px; background: #f3f5f8; }
-    header h1 { font-size: 1.35rem; line-height: 1.25; }
-    header nav { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
-    header nav button { width: 100%; margin: 0; text-align: left; }
-    main { min-width: 0; width: 100%; max-width: 1100px; margin: 0 auto; }
-    button, .btn { display: inline-block; padding: 10px 16px; margin: 4px 4px 12px 0; color: white; background: #1769d2; border: 0; border-radius: 6px; font: inherit; text-decoration: none; cursor: pointer; }
-    button:hover, .btn:hover { background: #0d4fa6; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .hidden { display: none !important; }
-    #mainp, #top2 { white-space: pre-line; }
-    input { display: block; width: 100%; max-width: 420px; padding: 10px; margin: 0 0 10px; font: inherit; }
-    table { width: 100%; max-width: 500px; border-collapse: collapse; margin: 12px 0; }
-    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #ddd; }
-    th { background: #1769d2; color: white; }
-    th:last-child, td:last-child { text-align: right; }
-    tr:nth-child(even) { background: #f5f7fa; }
-    .game-panel { margin-top: 18px; padding: 20px; border-radius: 10px; background: #f3f5f8; }
-    #minerPanel { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: stretch; }
-    .miner-card { padding: 16px; border-radius: 10px; background: #202a35; color: #f6f7f9; }
-    .miner-card h3 { color: #ffd166; margin-bottom: 8px; }
-    #mineTap { min-height: 110px; width: 100%; font-size: 1.2rem; background: #c77d18; }
-    #hillCanvas { width: 100%; height: auto; background: linear-gradient(#7ec8ff, #e7f6ff 70%, #7dbb53 70%); border-radius: 8px; touch-action: none; }
-    .hill-hud { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700; }
-    .game-panel canvas { display: block; width: 100%; max-width: 100%; height: auto; margin: 12px auto; }
-    #portedGame { width: 100%; }
-    #portedStage { width: 100%; max-width: 720px; margin: 0 auto; }
-    #portedStage .pg-toolbar, #portedStage .pg-mobile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; }
-    #portedStage .pg-toolbar span { font-weight: 700; }
-    #portedStage .pg-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); width: min(100%, 520px); margin: 12px auto; gap: 3px; }
-    #portedStage .pg-cell { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid #555; border-radius: 5px; background: #e7eaf0; color: #1d2430; font: 700 clamp(.6rem, 4vw, 1.35rem)/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
-    #portedStage .pg-grid .dark { background: #a97752; }
-    #portedStage .pg-grid .light { background: #eee0c7; }
-    #portedStage .candy-cell { background: #2d4664; }
-    #portedStage .wall { background: #23386c; }
-    #portedStage .revealed, #portedStage .hit { background: #b9c3ce; }
-    #portedStage .miss { background: #4f7893; }
-    #portedStage .sea-cell { background: #307d9d; }
-    #portedStage .block { background: #166ca0; }
-    #portedStage .tile-0 { background: #cdc1b1; }
-    #portedStage .tile-2 { background: #eee4da; }
-    #portedStage .tile-4 { background: #ede0c8; }
-    #portedStage .tile-8 { background: #f2b179; }
-    #portedStage .tile-16 { background: #f59563; }
-    #portedStage .tile-32 { background: #f67c5f; }
-    #portedStage .tile-64 { background: #f65e3b; color: white; }
-    #portedStage .pg-canvas { width: min(100%, 520px); height: auto; margin: 10px auto; background: #080d24; border-radius: 8px; }
-    #portedStage .pg-mobile button, #portedStage .pg-toolbar button, #portedStage #pokerDraw, #portedStage [data-stock] { min-width: 48px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 7px; color: white; background: #1769d2; font: inherit; touch-action: manipulation; }
-    #portedStage .sol-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-    #portedStage .sol-waste, #portedStage .sol-col, #portedStage .playing-card { padding: 8px; border: 1px solid #8992a0; border-radius: 7px; background: #f7f8fa; color: #202734; font: 700 1rem system-ui; }
-    #portedStage .sol-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-    #portedStage .sol-col { min-height: 150px; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    #portedStage .sol-card { display: block; width: 100%; min-height: 25px; border-radius: 4px; background: #254d80; color: white; font-size: .75rem; }
-    #portedStage .sol-card.up { background: #fff; color: #202734; }
-    #portedStage .sol-card.chosen, #portedStage .playing-card.chosen { outline: 3px solid #ffc83d; }
-    #portedStage .poker-hand { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
-    #portedStage .playing-card { width: 64px; height: 88px; }
-    @media (max-width: 520px) { #portedStage .pg-grid { gap: 2px; } #portedStage .sol-cols { gap: 2px; } #portedStage .sol-card { font-size: .62rem; } #portedStage .sol-col { min-height: 115px; } }
-    #dinoCanvas { background: #fff; border-bottom: 2px solid #555; }
-    #snakeCanvas { max-width: min(100%, 400px); aspect-ratio: 1; }
-    .mobile-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px auto; }
-    .mobile-controls button { min-width: 58px; min-height: 48px; margin: 0; touch-action: manipulation; }
-    #fullscreenBtn { background: #43546b; }
-    #fullscreenBtn:hover { background: #2e3d52; }
-    body:fullscreen { max-width: none; width: 100%; min-height: 100%; margin: 0; padding: 18px; overflow: auto; }
-    body:fullscreen main { max-width: 1000px; margin: 0 auto; }
-    body:fullscreen .game-panel { max-width: 100%; }
-    body:fullscreen #subwayCanvas { max-height: 68vh; width: auto; }
-    @media (max-width: 760px) {
-      body { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
-      header { position: static; max-height: none; padding: 10px; }
-      header h1 { font-size: 1.35rem; }
-      header nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-      header nav button { width: 100%; margin: 0; padding: 9px 8px; text-align: center; }
-      .game-panel { padding: 12px; }
-      #snakeCanvas { width: min(100%, 400px); }
-      #dinoCanvas { width: 100%; }
-      #subwayCanvas { width: min(100%, 400px); }
-      #cookieGame { min-height: 0; }
-      #cookieSide { min-width: 0; }
-      #bigCookie { width: min(210px, 58vw); height: auto; aspect-ratio: 1; }
-      #cookieStore { width: 100%; }
-    }
-    #snakeCanvas { background: #000; border: 4px solid #333; }
-    #cookieGame { display: flex; gap: 24px; min-height: 420px; color: #f5e6d3; background: #2c1e16; border-radius: 10px; overflow: hidden; }
-    #cookieSide { flex: 1; min-width: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; }
-    #cookieSide h2 { color: #ffcf87; }
-    #bigCookie { width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(ellipse at 25% 28%, #512d19 0 7px, transparent 8px), radial-gradient(ellipse at 65% 22%, #512d19 0 8px, transparent 9px), radial-gradient(ellipse at 46% 48%, #512d19 0 9px, transparent 10px), radial-gradient(ellipse at 76% 58%, #512d19 0 7px, transparent 8px), radial-gradient(ellipse at 28% 70%, #512d19 0 8px, transparent 9px), radial-gradient(ellipse at 58% 80%, #512d19 0 7px, transparent 8px), radial-gradient(circle at 35% 30%, #e4aa60, #a6692b); border: 8px solid #d28e46; box-shadow: inset -12px -12px #8a5425, 0 8px 20px #0008; cursor: pointer; }
-    #bigCookie:active { transform: scale(.96); }
-    #dinoCanvas { background: linear-gradient(#f7fbff 0 78%, #fff 78%); image-rendering: pixelated; }
-    #subwayCanvas { width: min(100%, 400px); height: auto; background: #2b2d42; border-radius: 10px; touch-action: none; }
-    #cookieStore { width: 290px; padding: 16px; background: #1f150f; }
-    .upgrade { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; margin: 8px 0; border: 1px solid #715038; border-radius: 8px; cursor: pointer; }
-    .upgrade:hover { background: #422e21; }
-    .upgrade.disabled { opacity: .48; }
-    .muted { color: #687386; }
-    .search-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 760px; margin: 12px auto; }
-    .search-form input { max-width: none; flex: 1; min-width: 180px; margin: 0; border: 1px solid #ccd3dd; border-radius: 8px; }
-    .search-form button { margin: 0; white-space: nowrap; }
-    .embedded-window { display: block; width: 100%; height: min(70vh, 720px); min-height: 360px; border: 1px solid #ccd3dd; border-radius: 10px; background: #fff; }
-    #codeEditor { display: block; width: 100%; min-height: 260px; padding: 12px; font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
-    #codePreview { height: 420px; min-height: 280px; }
-    .notice { padding: 10px 12px; border-left: 4px solid #1769d2; background: #f3f5f8; }
-    .world-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-    .world-controls button { min-height: 46px; }
-    #farmCanvas, #raceCanvas, #craftCanvas { display: block; max-width: 100%; height: auto; margin: 12px auto; border-radius: 10px; touch-action: manipulation; }
-    #farmCanvas { background: linear-gradient(#91d8ff 0 60%, #75aa4b 60%); }
-    #raceCanvas { background: linear-gradient(#80d7ff 0 62%, #546b55 62%); }
-    #craftCanvas { background: #78bde8; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
-    #youtubeFrame { display: block; width: min(100%, 800px); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #111; }
-    @media (max-width: 620px) { body { margin: 12px auto; padding: 14px; } #cookieGame { flex-direction: column; } #cookieStore { width: 100%; } }
+    :root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
+    body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
+    body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
+    header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
+    header h1 { font-size:1.35rem; line-height:1.25; margin:.2em 0; }
+    nav { display:flex; flex-direction:column; gap:5px; margin-top:12px; }
+    main { min-width:0; width:100%; max-width:1100px; margin:0 auto; }
+    button,.button { display:inline-block; padding:9px 14px; margin:3px 4px 8px 0; border:1px solid #8d83ef; border-radius:7px; color:white; background:linear-gradient(135deg,#6558d3,#3479dc); font:inherit; cursor:pointer; text-decoration:none; }
+    button:hover,.button:hover { background:linear-gradient(135deg,#806ff0,#438ce9); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    nav button { width:100%; margin:0; text-align:left; }
+    .hidden { display:none!important; }
+    section { min-width:0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#10142beF; box-shadow:0 10px 32px #0004; }
+    section + section { margin-top:14px; }
+    h2,h3 { color:#e7e2ff; }
+    a { color:#a9caff; }
+    input,textarea,select { color:#f3f2ff; background:#11152b; border:1px solid #625f95; border-radius:7px; font:inherit; padding:9px; }
+    input { width:100%; max-width:420px; margin:0 0 9px; }
+    textarea { width:100%; }
+    .notice { padding:10px 12px; border-left:4px solid #8a78ff; background:#171a38; }
+    .muted { color:var(--muted); }
+    .search-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:760px; margin:12px auto; }
+    .search-form input { max-width:none; flex:1; min-width:180px; margin:0; }
+    .embedded-window { display:block; width:100%; height:min(70vh,720px); min-height:360px; border:1px solid #625f95; border-radius:10px; background:white; }
+    #youtubeFrame { width:min(100%,800px); aspect-ratio:16/9; height:auto; border:0; background:#111; }
+    #codePreview { height:420px; min-height:280px; }
+    .ide-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:14px 0; }
+    .ide-toolbar label { display:flex; flex-direction:column; gap:4px; min-width:145px; font-size:.9rem; }
+    .ide-toolbar select,.ide-toolbar input { width:100%; max-width:260px; margin:0; }
+    .ide-layout { display:grid; grid-template-columns:minmax(145px,210px) minmax(0,1fr); gap:12px; align-items:start; }
+    .ide-files { padding:10px; border:1px solid #464873; border-radius:9px; background:#11152b; }
+    .ide-files h3 { margin:0 0 8px; }
+    #fileList { display:flex; flex-direction:column; gap:5px; }
+    #fileList button { margin:0; padding:7px 9px; text-align:left; overflow-wrap:anywhere; background:#202447; border-color:#454b75; }
+    #fileList button.active { background:#5146a8; border-color:#a69bff; }
+    .ide-editor { min-width:0; }
+    #codeEditor { display:block; min-height:340px; resize:vertical; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+    #compilerStatus { min-height:1.5em; }
+    #authForms { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+    #authForms form { display:flex; flex-direction:column; align-items:stretch; padding:14px; border:1px solid #464873; border-radius:10px; background:#141832; }
+    #adminSection,#userSection { background:#11152b; }
+    table { width:100%; max-width:600px; border-collapse:collapse; margin:12px 0; }
+    th,td { padding:9px 12px; text-align:left; border-bottom:1px solid #414667; }
+    th { background:#312b70; }
+    tr:nth-child(even) { background:#161a32; }
+    .game-panel { margin-top:16px; padding:16px; border:1px solid #514c87; border-radius:10px; background:linear-gradient(145deg,#171a38,#101426); }
+    #portedGame { width:100%; }
+    #portedStage { width:100%; max-width:720px; margin:0 auto; }
+    #portedStage .pg-toolbar,#portedStage .pg-mobile { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:10px 0; }
+    #portedStage .pg-toolbar span { font-weight:700; }
+    #portedStage .pg-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:min(100%,520px); margin:12px auto; gap:3px; }
+    #portedStage .pg-cell { min-width:0; aspect-ratio:1; padding:2px; border:1px solid #6d739c; border-radius:5px; background:#e7eaf0; color:#1d2430; font:700 clamp(.6rem,4vw,1.35rem)/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+    #portedStage .pg-grid .dark { background:#8d624f; } #portedStage .pg-grid .light { background:#e8d9bd; }
+    #portedStage .candy-cell { background:#2d4664; } #portedStage .wall { background:#23386c; }
+    #portedStage .revealed,#portedStage .hit { background:#b9c3ce; } #portedStage .miss { background:#4f7893; }
+    #portedStage .sea-cell { background:#307d9d; } #portedStage .block { background:#166ca0; }
+    #portedStage .tile-0 { background:#cdc1b1; } #portedStage .tile-2 { background:#eee4da; } #portedStage .tile-4 { background:#ede0c8; }
+    #portedStage .tile-8 { background:#f2b179; } #portedStage .tile-16 { background:#f59563; } #portedStage .tile-32 { background:#f67c5f; } #portedStage .tile-64 { background:#f65e3b;color:white; }
+    #portedStage .pg-canvas { width:min(100%,520px); height:auto; margin:10px auto; background:#080d24; border-radius:8px; }
+    #portedStage .pg-mobile button,#portedStage .pg-toolbar button,#portedStage #pokerDraw,#portedStage [data-stock] { min-width:48px; min-height:44px; padding:8px 12px; border:0; border-radius:7px; color:white; background:#1769d2; font:inherit; touch-action:manipulation; }
+    #portedStage .sol-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+    #portedStage .sol-waste,#portedStage .sol-col,#portedStage .playing-card { padding:8px; border:1px solid #b5b8d8; border-radius:7px; background:repeating-linear-gradient(135deg,#f8f7ff 0 7px,#eeeff9 7px 14px); color:#20243c; font-weight:700; }
+    #portedStage .sol-cols { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    #portedStage .sol-col { min-height:150px; padding:3px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    #portedStage .sol-card { display:block; width:100%; min-height:25px; border-radius:4px; background:repeating-linear-gradient(45deg,#243967 0 6px,#2f4a7c 6px 12px); color:white; font-size:.75rem; }
+    #portedStage .sol-card.up { background:repeating-linear-gradient(135deg,#fff 0 8px,#f1f2fa 8px 16px); color:#202734; }
+    #portedStage .sol-card.chosen,#portedStage .playing-card.chosen { outline:3px solid #ffc83d; }
+    #portedStage .poker-hand { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:15px 0; }
+    #portedStage .playing-card { width:64px; height:88px; }
+    @media(max-width:760px) { body { grid-template-columns:1fr; gap:12px; padding:10px; } header { position:static; max-height:none; padding:10px; } nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } nav button { text-align:center; } }
+    @media(max-width:620px) { .ide-layout { grid-template-columns:1fr; } #fileList { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); } #portedStage .pg-grid { gap:2px; } #portedStage .sol-cols { gap:2px; } #portedStage .sol-card { font-size:.62rem; } #portedStage .sol-col { min-height:115px; } }
   </style>
 </head>
 <body>
   <header>
     <h1 id="mainh">Cam's Online Book List &amp; More</h1>
-    <p id="mainp">__Developed_By__
-      __Cameron_Threadgill__
-      __Version-Alpha.V__</p>
+    <p id="mainp">__Developed_By__<br>__Cameron_Threadgill__<br>__Version-Alpha.V__</p>
     <nav aria-label="Main navigation">
-      <button id="homeBtn">Home</button>
-      <button id="booksBtn">View List</button>
-      <button id="updateBtn">Update Books</button>
-      <button id="contributorsBtn">Contributor Leaderboard</button>
-      <button id="miscBtn">Miscellaneous</button>
-      <button id="fullscreenBtn" type="button" aria-label="Enter fullscreen">Fullscreen</button>
-      <button id="readmeBtn">ReadMe</button>
-      <button id="sourceBtn">Read Code</button>
+      <button id="homeBtn" type="button">Home</button>
+      <button id="booksBtn" type="button">View List</button>
+      <button id="updateBtn" type="button">Update Books</button>
+      <button id="contributorsBtn" type="button">Contributor Leaderboard</button>
+      <button id="miscBtn" type="button">Miscellaneous</button>
+      <button id="fullscreenBtn" type="button">Fullscreen</button>
+      <button id="readmeBtn" type="button">ReadMe</button>
     </nav>
   </header>
-
   <main>
-    <section id="miscSection" class="hidden">
-      <h2>Miscellaneous</h2>
-      <p>Games, videos, and other extras.</p>
-      <button id="gamesBtn" type="button">Play a Game</button>
-      <button id="googleBtn" type="button">Google</button>
-      <button id="youtubeBtn" type="button">YouTube</button>
-      <button id="compilerBtn" type="button">Code Compiler</button>
+    <section id="miscSection" class="hidden"><h2>Miscellaneous</h2><p>Games, search, videos, and coding tools.</p>
+      <button id="gamesBtn" type="button">Play a Game</button><button id="googleBtn" type="button">Google</button><button id="youtubeBtn" type="button">YouTube</button><button id="compilerBtn" type="button">Code Playground</button><button id="userPanelBtn" type="button">User Panel</button><button id="adminPanelBtn" type="button">Admin Panel</button>
     </section>
-    <section id="googleSection" class="hidden">
-      <h2>Google Search</h2>
-      <p class="notice">Search loads in the panel below when the provider permits embedding. If Google blocks the embedded results, its security policy prevents this page from displaying them here.</p>
-      <form id="googleSearch" class="search-form" action="https://www.google.com/search" method="get" target="googleResults" role="search">
-        <input type="search" name="q" aria-label="Search Google" placeholder="Search Google…" required>
-        <button type="submit">Search</button>
-      </form>
-      <iframe id="googleResults" name="googleResults" class="embedded-window" title="Google search results" referrerpolicy="no-referrer"></iframe>
-    </section>
-    <section id="youtubeSection" class="hidden">
-      <h2>YouTube</h2>
-      <p class="notice">YouTube blocks its full site and search results from being embedded on many pages. Search is shown in the panel when allowed; individual videos can be embedded below.</p>
-      <form id="youtubeSearchForm" class="search-form" action="https://www.youtube.com/results" method="get" target="youtubeResults" role="search">
-        <input type="search" name="search_query" aria-label="Search YouTube" placeholder="Search YouTube…" required>
-        <button type="submit">Search YouTube</button>
-      </form>
-      <iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe>
-      <h3>Play a video</h3>
-      <p>Paste a YouTube video link or 11-character video ID to embed an individual video.</p>
-      <form id="youtubeForm"><input id="youtubeInput" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube video URL"><button type="submit">Load video</button></form>
-      <iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-    </section>
+    <section id="googleSection" class="hidden"><h2>Google Search</h2><p class="notice">Google may block search pages from being embedded. If it does, the browser will display its frame policy message.</p><form id="googleSearch" class="search-form" action="https://www.google.com/search" method="get" target="googleResults"><input name="q" type="search" aria-label="Search Google" placeholder="Search Google…" required><button type="submit">Search</button></form><iframe id="googleResults" name="googleResults" class="embedded-window" title="Google results" referrerpolicy="no-referrer"></iframe></section>
+    <section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://www.youtube.com/results" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>
     <section id="compilerSection" class="hidden">
-      <h2>Browser Code Compiler</h2>
-      <p>Write HTML, CSS, and JavaScript and preview it in the sandboxed window below. This is a browser-based web playground, not a compiler for Python, Java, C, or other system languages.</p>
-      <textarea id="codeEditor" spellcheck="false" aria-label="HTML, CSS, and JavaScript code"><!doctype html>
-<html>
-<head><style>body { font-family: system-ui; padding: 1rem; color: #202734; }</style></head>
-<body>
-  <h1>Hello, world!</h1>
-  <p>Edit this page, then select Run Preview.</p>
-  <script>document.querySelector('h1').style.color = '#1769d2';</script>
-</body>
-</html></textarea>
-      <button id="runCodeBtn" type="button">Run Preview</button>
-      <iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe>
+      <h2>Browser Code Playground</h2>
+      <p class="notice">Manage a project as multiple files and preview HTML, CSS, and JavaScript. C23, Python, and Java source can be edited here, but this browser-only page has no compilers or language runtimes. Tkinter needs a local Python desktop environment; snippets do not install libraries.</p>
+      <div class="ide-toolbar">
+        <label>New file language<select id="compilerLanguage"><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="c23">C23</option><option value="python">Python</option><option value="java">Java</option></select></label>
+        <label>File name<input id="newFileName" type="text" placeholder="e.g. app.js" autocomplete="off"></label><button id="addFileBtn" type="button">Add file</button><button id="deleteFileBtn" type="button">Delete selected</button>
+        <label>Insert example<select id="snippetSelect"><option value="">Choose a snippet…</option><option value="python-tkinter">Python · Tkinter window</option><option value="python-json">Python · JSON</option><option value="java-main">Java · Main class</option><option value="c23-main">C23 · Main program</option></select></label><button id="insertSnippetBtn" type="button">Insert snippet</button>
+      </div>
+      <div class="ide-layout"><aside class="ide-files"><h3>Project files</h3><div id="fileList"></div></aside><div class="ide-editor"><label for="codeEditor">Selected file</label><textarea id="codeEditor" spellcheck="false" aria-label="Selected project file source"></textarea><button id="runCodeBtn" type="button">Run web preview</button><p id="compilerStatus" class="notice" aria-live="polite"></p><h3>Preview</h3><iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe></div></div>
     </section>
-    <section id="gamesSection" class="hidden">
-      <h2>Select a Game</h2>
-      <button data-game="snake">Snake (Game 3)</button>
-      <button data-game="cookie">Cookie (Game 2)</button>
-      <button data-game="dino">Dino (Game 1)</button>
-      <button data-game="subway">Subway Surfers (Game 4)</button>
-      <button data-game="miner">Idle Miner (Game 5)</button>
-      <button data-game="hill">Hill Climb Racing (Game 6)</button>
-      <button data-game="farm">Township Farm (Game 7)</button>
-      <button data-game="race">Turbo Racer (Game 8)</button>
-      <button data-game="craft">Blockcraft (Game 9)</button>
-      <h3>Classic Arcade Collection</h3>
-      <button data-game="candy">Candy Crush</button>
-      <button data-game="pacman">Pac-Man</button>
-      <button data-game="chess">Chess</button>
-      <button data-game="solitaire">Solitaire</button>
-      <button data-game="mines">Minesweeper</button>
-      <button data-game="checkers">Checkers</button>
-      <button data-game="battleship">Battleship</button>
-      <button data-game="poker">Poker</button>
-      <button data-game="invaders">Space Invaders</button>
-      <button data-game="tetris">Tetris</button>
-      <button data-game="pong">Ping Pong</button>
-      <button data-game="2048">2048</button>
-      <button id="gameScoresBtn">Game High Scores</button>
-      <div id="portedGame" class="game-panel hidden">
-        <h2 id="portedTitle">Classic Game</h2>
-        <p id="portedStatus" aria-live="polite"></p>
-        <div id="portedStage"></div>
-      </div>
-      <div id="snakeGame" class="game-panel hidden">
-        <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
-        <canvas id="snakeCanvas" width="400" height="400" aria-label="Snake game board"></canvas>
-        <div class="mobile-controls" aria-label="Snake touch controls">
-          <button type="button" data-touch-game="snake" data-touch-action="up" aria-label="Move up">▲</button>
-          <button type="button" data-touch-game="snake" data-touch-action="left" aria-label="Move left">◀</button>
-          <button type="button" data-touch-game="snake" data-touch-action="down" aria-label="Move down">▼</button>
-          <button type="button" data-touch-game="snake" data-touch-action="right" aria-label="Move right">▶</button>
-          <button type="button" data-touch-game="snake" data-touch-action="restart">Restart</button>
-        </div>
-        <p>Use arrow keys or WASD. Press Space to restart after Game Over.</p>
-        <p id="snakeMessage" aria-live="polite"></p>
-      </div>
-      <div id="cookieGame" class="game-panel hidden">
-        <div id="cookieSide">
-          <h2>Cookie Clicker</h2>
-          <p><strong id="cookieCount">0 cookies</strong></p><p id="cookieCps">Per second: 0</p>
-          <button id="bigCookie" aria-label="Click to earn cookies"></button>
-        </div>
-        <div id="cookieStore"><h2>Bakery Store</h2><div id="upgradeList"></div><button id="resetCookie">Reset Cookie Save</button></div>
-      </div>
-      <div id="dinoGame" class="game-panel hidden">
-        <h2>Dino</h2>
-        <canvas id="dinoCanvas" width="800" height="250" aria-label="Dino game"></canvas>
-        <div class="mobile-controls" aria-label="Dino touch controls">
-          <button type="button" data-touch-game="dino" data-touch-action="jump">Jump</button>
-          <button type="button" data-touch-game="dino" data-touch-action="duck">Hold to duck</button>
-        </div>
-        <p>Press Space or Up to jump; Down to duck. Press Space to restart.</p>
-      </div>
-      <div id="minerGame" class="game-panel hidden">
-        <h2>Idle Miner Tycoon</h2>
-        <p>Upgrade your mine and build passive income. Your progress saves in this browser.</p>
-        <div id="minerPanel">
-          <div class="miner-card"><h3>Mine Shaft</h3><p>Cash: <strong id="minerCash">0</strong></p><p>Income: <strong id="minerRate">0</strong> / second</p><button id="mineTap" type="button">⛏️ Mine for cash</button></div>
-          <div class="miner-card"><h3>Upgrade mine</h3><p>Increase your earnings per click and passive income.</p><p>Upgrade cost: <strong id="minerCost">25</strong></p><button id="minerUpgrade" type="button">Buy Upgrade</button></div>
-          <div class="miner-card"><h3>Auto Miner</h3><p>Hire workers to mine automatically over time.</p><p>Hire cost: <strong id="minerWorkerCost">100</strong></p><button id="minerHire" type="button">Hire Worker</button><button id="minerReset" type="button">Reset Miner Save</button></div>
-        </div>
-      </div>
-      <div id="hillGame" class="game-panel hidden">
-        <h2>Hill Climb Racing</h2>
-        <p class="hill-hud">Distance: <span id="hillDistance">0</span> m · Coins: <span id="hillCoins">0</span> · Fuel: <span id="hillFuel">100</span>% · Best: <span id="hillBest">0</span> m</p>
-        <canvas id="hillCanvas" width="800" height="360" aria-label="Hill Climb Racing game"></canvas>
-        <div class="mobile-controls" aria-label="Hill Climb touch controls">
-          <button type="button" data-touch-game="hill" data-touch-action="brake">◀ Brake</button>
-          <button type="button" data-touch-game="hill" data-touch-action="gas">Gas ▶</button>
-          <button type="button" data-touch-game="hill" data-touch-action="restart">Restart</button>
-        </div>
-        <p>Hold Right / D or Gas to accelerate. Hold Left / A or Brake to slow down and rotate in the air. Collect coins and reach fuel cans.</p>
-        <p id="hillMessage" aria-live="polite">Press Gas to begin.</p>
-      </div>
-      <div id="farmGame" class="game-panel hidden">
-        <h2>Sunnybrook Farm</h2>
-        <p>Plant crops, harvest them, and grow your little town. Progress saves in this browser.</p>
-        <p class="hill-hud">Coins: <strong id="farmCoins">50</strong> · Harvests: <strong id="farmHarvests">0</strong> · Level: <strong id="farmLevel">1</strong></p>
-        <canvas id="farmCanvas" width="720" height="390" aria-label="Farm plot. Tap a plot to plant or harvest"></canvas>
-        <div class="world-controls"><button id="farmPlant" type="button">Plant seeds (10 coins)</button><button id="farmUpgrade" type="button">Upgrade farm</button><button id="farmReset" type="button">Reset farm</button></div>
-        <p id="farmMessage" aria-live="polite">Choose a plot to plant a crop.</p>
-      </div>
-      <div id="raceGame" class="game-panel hidden">
-        <h2>Turbo Racer</h2>
-        <p>Steer through traffic and collect stars. Use arrows or the touch controls.</p>
-        <p>Distance: <strong id="raceDistance">0</strong> · Best: <strong id="raceBest">0</strong></p>
-        <canvas id="raceCanvas" width="420" height="600" aria-label="Top-down racing game"></canvas>
-        <div class="mobile-controls"><button type="button" data-touch-game="race" data-touch-action="left">◀</button><button type="button" data-touch-game="race" data-touch-action="right">▶</button><button type="button" data-touch-game="race" data-touch-action="restart">Restart</button></div>
-        <p id="raceMessage" aria-live="polite">Avoid the other cars!</p>
-      </div>
-      <div id="craftGame" class="game-panel hidden">
-        <h2>Blockcraft</h2>
-        <p>A tiny, original block-building sandbox. Select a block, then tap a tile to place it; tap an existing block to mine it.</p>
-        <p>Blocks: <strong id="craftCount">0</strong> · Selected: <strong id="craftSelected">Grass</strong></p>
-        <div class="world-controls"><button type="button" data-block="grass">Grass</button><button type="button" data-block="dirt">Dirt</button><button type="button" data-block="stone">Stone</button><button type="button" data-block="wood">Wood</button><button id="craftReset" type="button">New world</button></div>
-        <canvas id="craftCanvas" width="640" height="400" aria-label="Block building sandbox"></canvas>
-      </div>
-      <div id="subwayGame" class="game-panel hidden">
-        <h2>Subway Surfers</h2>
-        <p>Score: <strong id="subwayScore">0</strong> · Coins: <strong id="subwayCoins">0</strong> · Best: <strong id="subwayBest">0</strong></p>
-        <canvas id="subwayCanvas" width="400" height="600" aria-label="Subway Surfers game"></canvas>
-        <div class="mobile-controls" aria-label="Subway Surfers touch controls">
-          <button type="button" data-touch-game="subway" data-touch-action="left" aria-label="Move left">◀</button>
-          <button type="button" data-touch-game="subway" data-touch-action="jump">Jump</button>
-          <button type="button" data-touch-game="subway" data-touch-action="roll">Roll</button>
-          <button type="button" data-touch-game="subway" data-touch-action="right" aria-label="Move right">▶</button>
-          <button type="button" data-touch-game="subway" data-touch-action="restart">Restart</button>
-        </div>
-        <p>Use Left/Right to change lanes, Up to jump, Down to roll. Swipe on touch screens. Press Space to restart after Game Over.</p>
-      </div>
-    </section>
-
-    <section id="booksSection" class="hidden">
-      <h2 id="top1"></h2><p id="top2"></p><ul id="bookList"></ul>
-    </section>
-    <section id="updateSection" class="hidden">
-      <h2>Suggest or Update a Book</h2>
-      <p>Fill out the form below to send a book request to Cameron.</p>
-      <form id="responseForm">
-        <input type="hidden" name="access_key" value="8946415d-c8b4-4db7-bf25-a6ee27e7b791">
-        <input type="text" name="BOOK TITLE" placeholder="Book Name" required>
-        <input type="text" name="Date" placeholder="Date" required>
-        <input type="text" name="Message" placeholder="Message (optional)">
-        <input type="text" name="NAME" placeholder="Your name (for leaderboard, optional)">
-        <button type="submit" id="submitBtn">Submit</button>
-      </form>
-    </section>
-    <section id="readmeSection" class="hidden"><h2 id="readmeHeading">README</h2><pre id="readmeText" style="white-space:pre-wrap; overflow-wrap:anywhere"></pre></section>
-    <section id="scoreSection" class="hidden"><h2 id="scoreHeading">Leaderboard</h2><table><thead><tr><th>Rank</th><th>Game / Contributor</th><th>Score / Books</th></tr></thead><tbody id="scoreRows"></tbody></table></section>
+    <section id="gamesSection" class="hidden"><h2>Game Arcade</h2><p>Pick a game from the Classic Arcade Collection.</p><div id="gameChoices"></div><div id="portedGame" class="game-panel hidden"><h2 id="portedTitle">Classic Game</h2><p id="portedStatus" aria-live="polite"></p><div id="portedStage"></div></div></section>
+    <section id="booksSection" class="hidden"><h2>Cam’s Software Development Reference Library</h2><ul id="bookList"></ul></section>
+    <section id="updateSection" class="hidden"><h2>Suggest or Update a Book</h2><p>Fill out the form below to send a book request.</p><form id="responseForm"><input type="text" name="BOOK TITLE" placeholder="Book name" required><input type="text" name="Date" placeholder="Date" required><input type="text" name="Message" placeholder="Message"><input type="text" name="NAME" placeholder="Your name"><button id="submitBtn" type="submit">Submit</button></form></section>
+    <section id="userSection" class="hidden"><h2>User Panel</h2><p class="notice">Profiles are stored only in this browser. They are not secure accounts and cannot sync between devices.</p><div id="authForms"><form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form><form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form></div><div id="signedInPanel" class="hidden"><p>Signed in as <strong id="signedInName"></strong></p><button id="signOutBtn" type="button">Sign out</button></div></section>
+    <section id="adminSection" class="hidden"><h2>Admin Panel</h2><p class="notice">This client-side admin login and browser storage are not secure or shared across visitors.</p><p>Views on this browser: <strong id="localViews">0</strong></p><form id="adminLoginForm"><input id="adminUsername" placeholder="Admin username" required><input id="adminPassword" type="password" placeholder="Admin password" required><button type="submit">Admin sign in</button></form><div id="adminTools" class="hidden"><p>Signed in as CameronT <button id="adminSignOutBtn" type="button">Admin sign out</button></p><h3>Add a book</h3><form id="adminBookForm"><input id="adminBookTitle" placeholder="Book title" required><input id="adminBookUrl" type="url" placeholder="https://…" required><button type="submit">Add book</button></form><h3>Contributor leaderboard</h3><form id="adminContributorForm"><input id="adminContributorName" placeholder="Contributor name" required><input id="adminContributorScore" type="number" min="0" step="1" placeholder="Books contributed" required><button type="submit">Save contributor</button></form><h3>Game leaderboard data</h3><textarea id="adminGameScores" rows="7" aria-label="Leaderboard JSON"></textarea><button id="adminSaveGameScoresBtn" type="button">Save game scores</button></div></section>
+    <section id="readmeSection" class="hidden"><h2 id="readmeHeading">README</h2><p id="readmeText">A galaxy-themed book library, game arcade, and browser web playground.</p></section>
+    <section id="scoreSection" class="hidden"><h2 id="scoreHeading">Contributor Leaderboard</h2><table><thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead><tbody id="scoreRows"></tbody></table></section>
     <p id="statusText" aria-live="polite"></p>
   </main>
-
   <script>
-    const books = [
-      { title: 'Eloquent JavaScript (4th Edition) by Marijn Haverbeke', href: 'https://github.com/hacagahasanli/books/blob/main/Eloquent_JavaScript_small.pdf' },
-      { title: 'Linux Bible, 10th Edition by Christopher Negus', href: 'https://edu.anarcho-copy.org/GNU%20Linux%20-%20Unix-Like/Linux%20Bible-10th%20Edition.pdf' },
-      { title: 'Advanced Linux Programming by Mark Mitchell, Jeffrey David Oldham, Alex Samuel', href: 'https://library.knu.edu.af/opac/temp/10195.pdf' },
-      { title: "Android NDK Beginner's Guide by Sylvain Ratabouil", href: 'https://github.com/junliu-cn/Books/blob/master/Packt.Android.NDK.Beginners.Guide.2nd.Edition.pdf' },
-      { title: 'Introduction to Programming Using Java by David J. Eck', href: 'https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf' },
-      { title: 'HTML5 Notes for Professionals', href: 'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf' },
-      { title: 'Modern C by Jens Gustedt', href: 'https://inria.hal.science/hal-02383654v2/file/modernC.pdf' },
-      { title: 'The Internet For Dummies', href: 'https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf' }
-    ];
-    const contributors = [{ name: 'MsMcCrimmon', score: 3 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
-    const pageSections = ['miscSection', 'googleSection', 'youtubeSection', 'compilerSection', 'gamesSection', 'booksSection', 'updateSection', 'readmeSection', 'scoreSection'];
-    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By__\n__Cameron_Threadgill__\n__Version-Alpha.V__' };
-    const $ = id => document.getElementById(id);
-    let activeGame = '';
-
-    function getScores() {
-      try { return JSON.parse(localStorage.getItem('GlobalHighScores')) || {}; }
-      catch { return {}; }
-    }
-    function saveScore(game, score) {
-      const scores = getScores();
-      if (score > (Number(scores[game]) || 0)) {
-        scores[game] = score;
-        localStorage.setItem('GlobalHighScores', JSON.stringify(scores));
-      }
-    }
-    let raceFrame = 0;
-    function stopGames() {
-      activeGame = '';
-      cancelAnimationFrame(raceFrame);
-      clearInterval(snakeTimer);
-      cancelAnimationFrame(dinoFrame);
-      cancelAnimationFrame(subwayFrame);
-      clearInterval(minerTimer);
-      cancelAnimationFrame(hillFrame);
-      hillKeys.gas = false; hillKeys.brake = false;
-      if (window.stopPortedGame) window.stopPortedGame();
-    }
-    function setSearchProvider(provider) {
-      const form = $('googleSearch');
-      const input = form.querySelector('input');
-      const isYouTube = provider === 'youtube';
-      input.name = isYouTube ? 'search_query' : 'q';
-      input.placeholder = isYouTube ? 'Search YouTube…' : 'Search Google…';
-      input.setAttribute('aria-label', isYouTube ? 'Search YouTube' : 'Search Google');
-      form.action = isYouTube ? 'https://www.youtube.com/results' : 'https://www.google.com/search';
-      form.querySelector('button').textContent = isYouTube ? 'Search YouTube' : 'Search Google';
-    }
-    function showPage(title, subtitle, section = '') {
-      stopGames();
-      pageSections.forEach(id => $(id).classList.add('hidden'));
-      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
-      $('statusText').textContent = '';
-      $('mainh').textContent = title;
-      $('mainp').textContent = subtitle;
-      if (section) $(section).classList.remove('hidden');
-    }
-    $('homeBtn').onclick = () => showPage(headings.main, headings.sub);
-    $('fullscreenBtn').addEventListener('click', async () => {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
-      } catch {
-        $('statusText').textContent = 'Fullscreen is not available in this browser.';
-      }
-    });
-    document.addEventListener('fullscreenchange', () => {
-      const isFullscreen = Boolean(document.fullscreenElement);
-      $('fullscreenBtn').textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
-      $('fullscreenBtn').setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
-    });
-    $('miscBtn').onclick = () => showPage('Miscellaneous', 'Games and video extras.', 'miscSection');
-    $('gamesBtn').onclick = () => showPage('Games Page', 'Choose a game to play.', 'gamesSection');
-    $('googleBtn').onclick = () => {
-      showPage('Google Search', 'Search from this page using the embedded results panel.', 'googleSection');
-      $('googleSearch').querySelector('input').focus();
-    };
-    $('youtubeBtn').onclick = () => {
-      showPage('YouTube', 'Search YouTube or embed an individual video.', 'youtubeSection');
-      $('youtubeSearchForm').querySelector('input').focus();
-    };
-    $('compilerBtn').onclick = () => showPage('Code Compiler', 'Write and preview HTML, CSS, and JavaScript in your browser.', 'compilerSection');
-    $('runCodeBtn').onclick = () => { $('codePreview').srcdoc = $('codeEditor').value; };
-    $('codePreview').srcdoc = $('codeEditor').value;
-    $('youtubeForm').addEventListener('submit', event => {
-      event.preventDefault();
-      const value = $('youtubeInput').value.trim();
-      const match = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([\w-]{11})/);
-      const id = match ? match[1] : (/^[\w-]{11}$/.test(value) ? value : '');
-      if (!id) { $('statusText').textContent = 'Enter a valid YouTube video URL or 11-character video ID.'; return; }
-      $('youtubeFrame').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id);
-      $('statusText').textContent = '';
-    });
-    $('booksBtn').onclick = () => {
-      showPage('Welcome BOOKSFORCAM Online Webpage', 'Developed By Cameron Threadgill.', 'booksSection');
-      $('top1').textContent = 'Cam’s Software Development Reference Library Book List';
-      $('top2').textContent = 'WEBPAGE V.ALPHA(1.0) |\nupdated on November 4 2026 | Please return printed material to the residence of Cameron .T (room 17 on unit 361)';
-      const list = $('bookList'); list.replaceChildren();
-      books.forEach(book => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = book.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = book.title; li.appendChild(a); list.appendChild(li); });
-    };
-    $('updateBtn').onclick = () => showPage('Suggest or Update a Book', 'Fill out the form below to send a book request to Cameron.', 'updateSection');
-    $('contributorsBtn').onclick = () => {
-      showPage('Contributor Leaderboard', "Top contributors to Cam's library:", 'scoreSection');
-      renderRows(contributors.map(item => [item.name, item.score]));
-    };
-    $('readmeBtn').onclick = () => {
-      showPage('README Page', 'Instructions and notes for contributors:', 'readmeSection');
-      $('readmeHeading').textContent = 'README';
-      $('readmeText').textContent = `From Books to Browser: The Story Behind This Website\n\nThis project grew from a learning journey powered by programming books. HTML provides the structure, JavaScript adds interactivity, and studying Python, Java, and C built a broader understanding of software development.\n\nThis website is a hands-on milestone documenting what happens when theory meets practice. Built with curiosity, late-night reading sessions, and a lot of trial and error.`;
-    };
-    $('sourceBtn').onclick = () => {
-      showPage('Source Code', 'This project is contained in this single HTML file.', 'readmeSection');
-      $('readmeHeading').textContent = 'Source Code';
-      $('readmeText').textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    };
-    $('gameScoresBtn').onclick = () => {
-      showPage('Game High Scores', 'Best scores saved in this browser.', 'gamesSection');
-      $('gamesSection').classList.remove('hidden');
-      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
-      $('scoreSection').classList.remove('hidden');
-      const scores = getScores();
-      renderRows(['Dino', 'Snake', 'Cookie', 'Subway Surfers', 'Idle Miner', 'Hill Climb Racing'].map(name => [name, Number(scores[name]) || 0]).sort((a, b) => b[1] - a[1]));
-    };
-    function renderRows(items) {
-      const rows = $('scoreRows'); rows.replaceChildren();
-      items.forEach(([name, score], index) => {
-        const tr = document.createElement('tr');
-        [String(index + 1), String(name), String(score)].forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.appendChild(td); });
-        rows.appendChild(tr);
-      });
-    }
-    $('responseForm').addEventListener('submit', async event => {
-      event.preventDefault(); const button = $('submitBtn'); button.disabled = true; $('statusText').textContent = 'Sending...';
-      try {
-        const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: new FormData(event.currentTarget) });
-        const result = await response.json();
-        $('statusText').textContent = result.success ? 'Response sent!' : 'Submission failed. Please try again.';
-        if (result.success) event.currentTarget.reset();
-      } catch { $('statusText').textContent = 'Network error. Please try again.'; }
-      finally { button.disabled = false; }
-    });
-
-    // Games share the same page and save their best scores in browser storage.
-    document.querySelectorAll('[data-game]').forEach(button => button.addEventListener('click', () => startGame(button.dataset.game)));
-    function startGame(name) {
-      stopGames(); activeGame = name;
-      pageSections.forEach(id => $(id).classList.add('hidden'));
-      $('gamesSection').classList.remove('hidden');
-      document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
-      const classicGames = ['candy', 'pacman', 'chess', 'solitaire', 'mines', 'checkers', 'battleship', 'poker', 'invaders', 'tetris', 'pong', '2048'];
-      if (classicGames.includes(name)) {
-        $('portedGame').classList.remove('hidden');
-        window.startPortedGame(name);
-        return;
-      }
-      $(name + 'Game').classList.remove('hidden');
-      if (name === 'snake') initSnake();
-      if (name === 'cookie') { loadCookie(); drawCookieStore(); updateCookieDisplay(); }
-      if (name === 'dino') startDino();
-      if (name === 'subway') startSubway();
-      if (name === 'miner') startMiner();
-      if (name === 'hill') startHill();
-      if (name === 'farm') startFarm();
-      if (name === 'race') startRace();
-      if (name === 'craft') startCraft();
-    }
-
-    // Idle Miner (Game 5)
-    const minerDefault = { cash: 0, clickValue: 1, upgradeCost: 25, workers: 0, workerCost: 100 };
-    let minerState = { ...minerDefault }, minerTimer = null;
-    function loadMiner() {
-      try { minerState = { ...minerDefault, ...JSON.parse(localStorage.getItem('idleMinerSave') || '{}') }; }
-      catch { minerState = { ...minerDefault }; }
-    }
-    function saveMiner() { localStorage.setItem('idleMinerSave', JSON.stringify(minerState)); }
-    function updateMiner() {
-      $('minerCash').textContent = Math.floor(minerState.cash).toLocaleString();
-      $('minerRate').textContent = (minerState.workers * 2).toLocaleString();
-      $('minerCost').textContent = minerState.upgradeCost.toLocaleString();
-      $('minerWorkerCost').textContent = minerState.workerCost.toLocaleString();
-      $('minerUpgrade').disabled = minerState.cash < minerState.upgradeCost;
-      $('minerHire').disabled = minerState.cash < minerState.workerCost;
-      saveScore('Idle Miner', Math.floor(minerState.cash));
-    }
-    function startMiner() {
-      loadMiner(); updateMiner();
-      minerTimer = setInterval(() => {
-        if (activeGame !== 'miner') return;
-        minerState.cash += minerState.workers * 2;
-        updateMiner(); saveMiner();
-      }, 1000);
-    }
-    $('mineTap').onclick = () => { if (activeGame !== 'miner') return; minerState.cash += minerState.clickValue; updateMiner(); saveMiner(); };
-    $('minerUpgrade').onclick = () => {
-      if (activeGame !== 'miner' || minerState.cash < minerState.upgradeCost) return;
-      minerState.cash -= minerState.upgradeCost; minerState.clickValue *= 2;
-      minerState.upgradeCost = Math.ceil(minerState.upgradeCost * 1.8); updateMiner(); saveMiner();
-    };
-    $('minerHire').onclick = () => {
-      if (activeGame !== 'miner' || minerState.cash < minerState.workerCost) return;
-      minerState.cash -= minerState.workerCost; minerState.workers++;
-      minerState.workerCost = Math.ceil(minerState.workerCost * 1.7); updateMiner(); saveMiner();
-    };
-    $('minerReset').onclick = () => {
-      if (confirm('Reset your Idle Miner save?')) { minerState = { ...minerDefault }; saveMiner(); updateMiner(); }
-    };
-
-    // Hill Climb Racing (Game 6)
-    const hillCanvas = $('hillCanvas'), hillCtx = hillCanvas.getContext('2d');
-    let hillFrame = 0, hillKeys = { gas: false, brake: false };
-    let hill = { x: 80, y: 0, vx: 0, vy: 0, angle: 0, fuel: 100, coins: 0, over: false, distance: 0, best: Number(getScores()['Hill Climb Racing']) || 0 };
-    function hillHeight(x) { return 260 + Math.sin(x * 0.012) * 48 + Math.sin(x * 0.004) * 42; }
-    function startHill() {
-      cancelAnimationFrame(hillFrame);
-      hill = { x: 80, y: hillHeight(80) - 28, vx: 0, vy: 0, angle: 0, fuel: 100, coins: 0, over: false, distance: 0, best: Number(getScores()['Hill Climb Racing']) || 0 };
-      $('hillMessage').textContent = 'Hold Gas to drive. Avoid running out of fuel.';
-      hillFrame = requestAnimationFrame(runHill);
-    }
-    function endHill(message) {
-      hill.over = true; hillKeys.gas = false; hillKeys.brake = false;
-      hill.best = Math.max(hill.best, hill.distance);
-      saveScore('Hill Climb Racing', hill.best);
-      $('hillMessage').textContent = `${message} Press Restart to try again.`;
-    }
-    function drawHill() {
-      const ctx = hillCtx, offset = Math.max(0, hill.x - 180);
-      const sky = ctx.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, '#79c9ff'); sky.addColorStop(1, '#e8f7ff');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, 800, 360);
-      ctx.fillStyle = '#6cab4d'; ctx.beginPath(); ctx.moveTo(0, 360);
-      for (let sx = 0; sx <= 820; sx += 10) ctx.lineTo(sx, hillHeight(sx + offset));
-      ctx.lineTo(800, 360); ctx.fill();
-      const carX = hill.x - offset, ground = hillHeight(hill.x);
-      ctx.save(); ctx.translate(carX, Math.min(hill.y, ground - 22)); ctx.rotate(hill.angle);
-      ctx.fillStyle = '#e74c3c'; ctx.fillRect(-30, -16, 60, 18);
-      ctx.fillStyle = '#f1c40f'; ctx.fillRect(-13, -29, 24, 15);
-      ctx.fillStyle = '#222'; [-21, 20].forEach(wx => { ctx.beginPath(); ctx.arc(wx, 5, 9, 0, Math.PI * 2); ctx.fill(); });
-      ctx.restore();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 19px system-ui'; ctx.fillText('⛽ ' + Math.ceil(hill.fuel) + '%', 18, 32);
-      $('hillDistance').textContent = hill.distance; $('hillCoins').textContent = hill.coins;
-      $('hillFuel').textContent = Math.ceil(hill.fuel); $('hillBest').textContent = hill.best;
-    }
-    function runHill() {
-      if (activeGame !== 'hill') return;
-      if (!hill.over) {
-        const ground = hillHeight(hill.x);
-        hill.vy += 0.38;
-        if (hill.y >= ground - 28) { hill.y = ground - 28; hill.vy = 0; hill.angle += (Math.atan2(hillHeight(hill.x + 14) - hillHeight(hill.x - 14), 28) - hill.angle) * 0.12; }
-        else hill.angle += (hillKeys.gas ? -0.025 : hillKeys.brake ? 0.025 : 0);
-        if (hillKeys.gas && hill.fuel > 0) { hill.vx += 0.12; hill.fuel = Math.max(0, hill.fuel - 0.035); }
-        if (hillKeys.brake) hill.vx = Math.max(-1, hill.vx - 0.08);
-        hill.vx *= 0.992; hill.x = Math.max(80, hill.x + hill.vx); hill.y += hill.vy;
-        hill.distance = Math.max(hill.distance, Math.floor((hill.x - 80) / 8));
-        if (Math.floor(hill.x / 260) > hill.coins) { hill.coins++; saveScore('Hill Climb Racing', hill.distance); }
-        if (hill.fuel <= 0 || hill.y > 380) endHill(hill.fuel <= 0 ? 'Out of fuel!' : 'Crash!');
-      }
-      drawHill(); hillFrame = requestAnimationFrame(runHill);
-    }
-    window.addEventListener('keydown', event => {
-      if (activeGame !== 'hill') return;
-      if (['ArrowRight', 'ArrowLeft', 'KeyD', 'KeyA'].includes(event.code)) event.preventDefault();
-      if (event.code === 'ArrowRight' || event.code === 'KeyD') hillKeys.gas = true;
-      if (event.code === 'ArrowLeft' || event.code === 'KeyA') hillKeys.brake = true;
-    });
-    window.addEventListener('keyup', event => {
-      if (event.code === 'ArrowRight' || event.code === 'KeyD') hillKeys.gas = false;
-      if (event.code === 'ArrowLeft' || event.code === 'KeyA') hillKeys.brake = false;
-    });
-
-    // Snake
-    const snakeCanvas = $('snakeCanvas'), snakeCtx = snakeCanvas.getContext('2d');
-    let snake = [], food = {}, sx = 0, sy = -1, nsx = 0, nsy = -1, snakeScore = 0, snakeTimer = null, snakeOver = false;
-    $('snakeBest').textContent = Number(getScores().Snake) || 0;
-    function initSnake() {
-      snake = [{x:10,y:10},{x:10,y:11},{x:10,y:12}]; sx = 0; sy = -1; nsx = 0; nsy = -1; snakeScore = 0; snakeOver = false;
-      $('snakeScore').textContent = '0'; $('snakeMessage').textContent = ''; spawnFood(); drawSnake();
-      snakeTimer = setInterval(tickSnake, 110);
-    }
-    function spawnFood() {
-      do { food = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) }; }
-      while (snake.some(part => part.x === food.x && part.y === food.y));
-    }
-    function tickSnake() {
-      if (activeGame !== 'snake' || snakeOver) return;
-      sx = nsx; sy = nsy; const head = { x: snake[0].x + sx, y: snake[0].y + sy };
-      if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || snake.some(part => part.x === head.x && part.y === head.y)) {
-        snakeOver = true; $('snakeMessage').textContent = 'Game over — press Space to restart.'; clearInterval(snakeTimer); return;
-      }
-      snake.unshift(head);
-      if (head.x === food.x && head.y === food.y) {
-        snakeScore += 10; $('snakeScore').textContent = snakeScore;
-        saveScore('Snake', snakeScore); $('snakeBest').textContent = Number(getScores().Snake) || 0; spawnFood();
-      } else snake.pop();
-      drawSnake();
-    }
-    function drawSnake() {
-      snakeCtx.fillStyle = '#000'; snakeCtx.fillRect(0, 0, 400, 400);
-      snakeCtx.fillStyle = '#ff4136'; snakeCtx.fillRect(food.x * 20, food.y * 20, 18, 18);
-      snake.forEach((part, i) => { snakeCtx.fillStyle = i ? '#01ff70' : '#2ecc40'; snakeCtx.fillRect(part.x * 20, part.y * 20, 18, 18); });
-    }
-    // Dino
-    const dinoCanvas = $('dinoCanvas'), dctx = dinoCanvas.getContext('2d');
-    let dinoFrame = 0, dinoStarted = false, dinoOver = false, dinoScore = 0, dinoBest = Number(localStorage.getItem('dinoHighScore')) || 0, dinoSpeed = 5, dinoY = 0, dinoVy = 0, dinoObstacles = [], dinoTicks = 0, dinoDuck = false;
-    function startDino() {
-      cancelAnimationFrame(dinoFrame); dinoStarted = false; dinoOver = false; dinoScore = 0; dinoSpeed = 5; dinoY = 0; dinoVy = 0; dinoObstacles = []; dinoTicks = 0; dinoDuck = false;
-      runDino();
-    }
-    function drawDinoSprite(y, ducking) {
-      dctx.fillStyle = '#535353';
-      if (ducking) {
-        dctx.fillRect(55, y + 7, 38, 18);
-        dctx.fillRect(82, y, 21, 17);
-        dctx.fillRect(96, y + 3, 9, 6);
-        dctx.fillStyle = '#fff';
-        dctx.fillRect(96, y + 3, 3, 3);
-        return;
-      }
-      dctx.fillRect(66, y, 20, 16);
-      dctx.fillRect(61, y + 12, 23, 21);
-      dctx.fillRect(55, y + 24, 16, 9);
-      dctx.fillRect(82, y + 7, 11, 6);
-      dctx.fillRect(80, y + 18, 8, 5);
-      dctx.fillStyle = '#fff';
-      dctx.fillRect(79, y + 4, 4, 4);
-      dctx.fillStyle = '#535353';
-      if (Math.floor(dinoTicks / 6) % 2 === 0) {
-        dctx.fillRect(64, y + 32, 6, 8);
-        dctx.fillRect(78, y + 32, 6, 5);
-      } else {
-        dctx.fillRect(64, y + 32, 6, 5);
-        dctx.fillRect(78, y + 32, 6, 8);
-      }
-    }
-    function drawCactus(x, height) {
-      const ground = 220, top = ground - height;
-      dctx.fillStyle = '#397b55';
-      dctx.fillRect(x + 7, top, 9, height);
-      dctx.fillRect(x, top + Math.min(15, height * .35), 8, 7);
-      dctx.fillRect(x, top + Math.min(15, height * .35), 5, Math.min(17, height * .45));
-      dctx.fillRect(x + 15, top + Math.min(23, height * .55), 8, 7);
-      dctx.fillRect(x + 18, top + Math.min(12, height * .3), 5, Math.min(18, height * .45));
-      dctx.fillStyle = '#69a878';
-      dctx.fillRect(x + 9, top + 3, 2, Math.max(0, height - 8));
-    }
-    function runDino() {
-      if (activeGame !== 'dino') return;
-      dctx.clearRect(0, 0, 800, 250); dctx.strokeStyle = '#555'; dctx.beginPath(); dctx.moveTo(0, 220); dctx.lineTo(800, 220); dctx.stroke();
-      const height = dinoDuck ? 25 : 40, y = 220 - height - dinoY;
-      drawDinoSprite(y, dinoDuck);
-      dctx.font = 'bold 20px monospace'; dctx.textAlign = 'right'; dctx.fillText('HI ' + String(dinoBest).padStart(5, '0') + '  ' + String(Math.floor(dinoScore)).padStart(5, '0'), 780, 32);
-      if (!dinoStarted) { dctx.textAlign = 'center'; dctx.fillText('PRESS SPACE TO START', 400, 125); }
-      if (dinoOver) { dctx.textAlign = 'center'; dctx.font = 'bold 26px monospace'; dctx.fillText('GAME OVER — PRESS SPACE', 400, 125); }
-      if (dinoStarted && !dinoOver) {
-        dinoTicks++; dinoScore += .15; dinoSpeed += .001;
-        dinoVy -= .55; dinoY = Math.max(0, dinoY + dinoVy); if (dinoY === 0) dinoVy = 0;
-        if (dinoTicks % Math.max(35, Math.floor(90 - dinoSpeed * 3)) === 0) dinoObstacles.push({ x: 800, h: 28 + Math.random() * 24 });
-        dinoObstacles.forEach(ob => { ob.x -= dinoSpeed; drawCactus(ob.x, ob.h); });
-        dinoObstacles = dinoObstacles.filter(ob => ob.x > -25);
-        if (dinoObstacles.some(ob => ob.x < 90 && ob.x + 20 > 55 && dinoY < ob.h - (dinoDuck ? 0 : 7))) {
-          dinoOver = true;
-          if (Math.floor(dinoScore) > dinoBest) { dinoBest = Math.floor(dinoScore); localStorage.setItem('dinoHighScore', dinoBest); saveScore('Dino', dinoBest); }
-        }
-      }
-      dinoFrame = requestAnimationFrame(runDino);
-    }
-
-    window.addEventListener('keydown', event => {
-      if (activeGame === 'snake') {
-        const key = event.key.toLowerCase();
-        if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) event.preventDefault();
-        if (snakeOver && event.code === 'Space') { initSnake(); return; }
-        if ((key === 'arrowup' || key === 'w') && sy === 0) { nsx = 0; nsy = -1; }
-        if ((key === 'arrowdown' || key === 's') && sy === 0) { nsx = 0; nsy = 1; }
-        if ((key === 'arrowleft' || key === 'a') && sx === 0) { nsx = -1; nsy = 0; }
-        if ((key === 'arrowright' || key === 'd') && sx === 0) { nsx = 1; nsy = 0; }
-      }
-      if (activeGame === 'dino') {
-        if (['Space','ArrowUp','ArrowDown'].includes(event.code)) event.preventDefault();
-        if ((event.code === 'Space' || event.code === 'ArrowUp') && (!dinoStarted || dinoOver)) {
-          if (dinoOver) startDino(); else dinoStarted = true;
-        } else if ((event.code === 'Space' || event.code === 'ArrowUp') && dinoY === 0) dinoVy = 10;
-        if (event.code === 'ArrowDown') dinoDuck = true;
-      }
-    });
-    window.addEventListener('keyup', event => { if (event.code === 'ArrowDown') dinoDuck = false; });
-
-    document.querySelectorAll('[data-touch-game]').forEach(button => {
-      const { touchGame, touchAction } = button.dataset;
-      if (touchGame === 'hill' && ['gas', 'brake'].includes(touchAction)) {
-        const setPressed = pressed => { if (activeGame === 'hill') hillKeys[touchAction] = pressed; };
-        button.addEventListener('pointerdown', event => { event.preventDefault(); button.setPointerCapture(event.pointerId); setPressed(true); });
-        ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach(type => button.addEventListener(type, () => setPressed(false)));
-        return;
-      }
-      if (touchGame === 'hill' && touchAction === 'restart') {
-        button.addEventListener('click', () => { if (activeGame === 'hill') startHill(); });
-        return;
-      }
-      if (touchGame === 'dino' && touchAction === 'duck') {
-        const releaseDuck = () => { dinoDuck = false; };
-        button.addEventListener('pointerdown', event => { event.preventDefault(); if (activeGame === 'dino') dinoDuck = true; });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => button.addEventListener(type, releaseDuck));
-        return;
-      }
-      button.addEventListener('click', () => {
-        if (activeGame !== touchGame) return;
-        if (touchGame === 'snake') {
-          if (touchAction === 'restart' && snakeOver) { initSnake(); return; }
-          const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-          const direction = directions[touchAction];
-          if (!direction) return;
-          const [dx, dy] = direction;
-          if (dx === 0 && sx === 0) { nsx = dx; nsy = dy; }
-          if (dy === 0 && sy === 0) { nsx = dx; nsy = dy; }
-        } else if (touchGame === 'dino' && touchAction === 'jump') {
-          if (!dinoStarted) dinoStarted = true;
-          else if (dinoOver) startDino();
-          else if (dinoY === 0) dinoVy = 10;
-        } else if (touchGame === 'subway') {
-          if (touchAction === 'restart' && subwayOver) startSubway();
-          else if (touchAction === 'left') moveSubwayPlayer(-1);
-          else if (touchAction === 'right') moveSubwayPlayer(1);
-          else if (touchAction === 'jump') subwayAction('jump');
-          else if (touchAction === 'roll') subwayAction('roll');
-        }
-      });
-    });
-
-    // Subway Surfers
-    const subwayCanvas = $('subwayCanvas'), subwayCtx = subwayCanvas.getContext('2d');
-    const subwayLanes = [90, 200, 310];
-    let subwayFrame = 0, subwayActive = false, subwayOver = false;
-    let subwayScore = 0, subwayCoins = 0, subwaySpeed = 5, subwayTrackOffset = 0, subwaySpawnDistance = 0;
-    let subwayPlayer = { lane: 1, x: subwayLanes[1], y: 480, state: 'running', actionTimer: 0 };
-    let subwayObstacles = [], subwayCoinItems = [];
-    $('subwayBest').textContent = Number(getScores()['Subway Surfers']) || 0;
-
-    function startSubway() {
-      cancelAnimationFrame(subwayFrame);
-      subwayActive = true; subwayOver = false;
-      subwayScore = 0; subwayCoins = 0; subwaySpeed = 5; subwayTrackOffset = 0; subwaySpawnDistance = 0;
-      subwayPlayer = { lane: 1, x: subwayLanes[1], y: 480, state: 'running', actionTimer: 0 };
-      subwayObstacles = []; subwayCoinItems = [];
-      $('subwayScore').textContent = '0'; $('subwayCoins').textContent = '0';
-      subwayFrame = requestAnimationFrame(runSubway);
-    }
-    function endSubway() {
-      subwayOver = true; subwayActive = false;
-      saveScore('Subway Surfers', Math.floor(subwayScore));
-      $('subwayBest').textContent = Number(getScores()['Subway Surfers']) || 0;
-      drawSubway();
-      subwayCtx.fillStyle = '#fff'; subwayCtx.textAlign = 'center';
-      subwayCtx.font = 'bold 30px system-ui'; subwayCtx.fillText('GAME OVER', 200, 270);
-      subwayCtx.font = '16px system-ui'; subwayCtx.fillText('Press Space to restart', 200, 305);
-    }
-    function spawnSubwayWave() {
-      const lane = Math.floor(Math.random() * 3);
-      const type = ['train', 'barrier', 'highgate'][Math.floor(Math.random() * 3)];
-      subwayObstacles.push({ lane, x: subwayLanes[lane], y: -90, type, width: type === 'train' ? 68 : 74, height: type === 'train' ? 130 : 38 });
-      const coinLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
-      for (let i = 0; i < 4; i++) subwayCoinItems.push({ x: subwayLanes[coinLane], y: -50 - i * 42 });
-    }
-    function updateSubway() {
-      subwayScore += subwaySpeed * 0.05;
-      subwaySpeed += 0.0015;
-      subwayTrackOffset = (subwayTrackOffset + subwaySpeed) % 40;
-      subwayPlayer.x += (subwayLanes[subwayPlayer.lane] - subwayPlayer.x) * 0.25;
-      if (subwayPlayer.actionTimer > 0 && --subwayPlayer.actionTimer === 0) subwayPlayer.state = 'running';
-      subwaySpawnDistance -= subwaySpeed;
-      if (subwaySpawnDistance <= 0) { spawnSubwayWave(); subwaySpawnDistance = 260; }
-      for (let i = subwayObstacles.length - 1; i >= 0; i--) {
-        const obstacle = subwayObstacles[i]; obstacle.y += subwaySpeed;
-        const hitX = Math.abs(subwayPlayer.x - obstacle.x) < (44 + obstacle.width) / 2 - 12;
-        const hitY = Math.abs(subwayPlayer.y - obstacle.y) < (50 + obstacle.height) / 2 - 10;
-        if (hitX && hitY && (obstacle.type === 'train' || (obstacle.type === 'barrier' && subwayPlayer.state !== 'jumping') || (obstacle.type === 'highgate' && subwayPlayer.state !== 'rolling'))) {
-          endSubway(); return;
-        }
-        if (obstacle.y > 750) subwayObstacles.splice(i, 1);
-      }
-      for (let i = subwayCoinItems.length - 1; i >= 0; i--) {
-        const coin = subwayCoinItems[i]; coin.y += subwaySpeed;
-        if (Math.hypot(subwayPlayer.x - coin.x, subwayPlayer.y - coin.y) < 35) {
-          subwayCoins++; subwayScore += 25; subwayCoinItems.splice(i, 1);
-        } else if (coin.y > 650) subwayCoinItems.splice(i, 1);
-      }
-      $('subwayScore').textContent = Math.floor(subwayScore);
-      $('subwayCoins').textContent = subwayCoins;
-    }
-    function drawSubway() {
-      const ctx = subwayCtx;
-      const background = ctx.createLinearGradient(0, 0, 0, 600);
-      background.addColorStop(0, '#343750'); background.addColorStop(1, '#202235');
-      ctx.fillStyle = background; ctx.fillRect(0, 0, 400, 600);
-      subwayLanes.forEach(x => {
-        ctx.strokeStyle = '#777b91'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(x - 23, 0); ctx.lineTo(x - 23, 600); ctx.moveTo(x + 23, 0); ctx.lineTo(x + 23, 600); ctx.stroke();
-        ctx.fillStyle = '#55596e';
-        for (let y = subwayTrackOffset - 40; y < 600; y += 40) ctx.fillRect(x - 29, y, 58, 8);
-      });
-      subwayCoinItems.forEach(coin => {
-        subwayCtx.fillStyle = '#ffd166'; subwayCtx.beginPath(); subwayCtx.arc(coin.x, coin.y, 11, 0, Math.PI * 2); subwayCtx.fill();
-        subwayCtx.strokeStyle = '#f4a261'; subwayCtx.lineWidth = 3; subwayCtx.stroke();
-      });
-      subwayObstacles.forEach(obstacle => {
-        const x = obstacle.x, y = obstacle.y;
-        if (obstacle.type === 'train') {
-          subwayCtx.fillStyle = '#ef476f'; subwayCtx.fillRect(x - 34, y - 65, 68, 130);
-          subwayCtx.fillStyle = '#118ab2'; subwayCtx.fillRect(x - 25, y + 25, 50, 22);
-          subwayCtx.fillStyle = '#f8f9fa'; subwayCtx.fillRect(x - 26, y - 53, 8, 8); subwayCtx.fillRect(x + 18, y - 53, 8, 8);
-        } else if (obstacle.type === 'barrier') {
-          subwayCtx.fillStyle = '#f77f00'; subwayCtx.fillRect(x - 37, y - 10, 74, 20);
-          subwayCtx.fillStyle = '#fff'; subwayCtx.fillRect(x - 24, y - 10, 12, 20); subwayCtx.fillRect(x + 12, y - 10, 12, 20);
-        } else {
-          subwayCtx.fillStyle = '#8d99ae'; subwayCtx.fillRect(x - 37, y - 25, 10, 45); subwayCtx.fillRect(x + 27, y - 25, 10, 45);
-          subwayCtx.fillStyle = '#06d6a0'; subwayCtx.fillRect(x - 37, y - 25, 74, 22);
-        }
-      });
-      const player = subwayPlayer;
-      subwayCtx.save(); subwayCtx.translate(player.x, player.y);
-      const scale = player.state === 'jumping' ? 1.3 : player.state === 'rolling' ? 0.65 : 1;
-      subwayCtx.scale(scale, scale);
-      subwayCtx.fillStyle = player.state === 'rolling' ? '#9b5de5' : '#00bbf9';
-      subwayCtx.beginPath(); subwayCtx.roundRect(-20, -20, 40, 40, 9); subwayCtx.fill();
-      subwayCtx.fillStyle = '#fee440'; subwayCtx.beginPath(); subwayCtx.arc(0, -6, 12, 0, Math.PI * 2); subwayCtx.fill();
-      subwayCtx.restore();
-    }
-    function runSubway() {
-      if (!subwayActive || activeGame !== 'subway') return;
-      updateSubway();
-      if (!subwayOver) { drawSubway(); subwayFrame = requestAnimationFrame(runSubway); }
-    }
-    function moveSubwayPlayer(direction) {
-      subwayPlayer.lane = Math.max(0, Math.min(2, subwayPlayer.lane + direction));
-    }
-    function subwayAction(action) {
-      if (action === 'jump' && subwayPlayer.state === 'running') { subwayPlayer.state = 'jumping'; subwayPlayer.actionTimer = 38; }
-      if (action === 'roll' && subwayPlayer.state !== 'rolling') { subwayPlayer.state = 'rolling'; subwayPlayer.actionTimer = 35; }
-    }
-    window.addEventListener('keydown', event => {
-      if (activeGame !== 'subway') return;
-      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(event.code)) event.preventDefault();
-      if (subwayOver && event.code === 'Space') { startSubway(); return; }
-      if (event.code === 'ArrowLeft' || event.key.toLowerCase() === 'a') moveSubwayPlayer(-1);
-      else if (event.code === 'ArrowRight' || event.key.toLowerCase() === 'd') moveSubwayPlayer(1);
-      else if (event.code === 'ArrowUp' || event.key.toLowerCase() === 'w' || event.code === 'Space') subwayAction('jump');
-      else if (event.code === 'ArrowDown' || event.key.toLowerCase() === 's') subwayAction('roll');
-    });
-    let subwayTouchX = 0, subwayTouchY = 0;
-    subwayCanvas.addEventListener('touchstart', event => {
-      subwayTouchX = event.changedTouches[0].clientX; subwayTouchY = event.changedTouches[0].clientY;
-    }, { passive: true });
-    subwayCanvas.addEventListener('touchend', event => {
-      if (activeGame !== 'subway') return;
-      const dx = event.changedTouches[0].clientX - subwayTouchX, dy = event.changedTouches[0].clientY - subwayTouchY;
-      if (Math.abs(dx) > Math.abs(dy)) { if (dx > 30) moveSubwayPlayer(1); else if (dx < -30) moveSubwayPlayer(-1); }
-      else if (dy < -30) subwayAction('jump'); else if (dy > 30) subwayAction('roll');
-    }, { passive: true });
-
-    // Cookie Clicker
-    const upgrades = [
-      { name: 'Auto Cursor', cost: 15, cps: .2, count: 0 }, { name: 'Grandma', cost: 100, cps: 1, count: 0 },
-      { name: 'Cookie Farm', cost: 1100, cps: 8, count: 0 }, { name: 'Sugar Mine', cost: 12000, cps: 47, count: 0 },
-      { name: 'Factory', cost: 130000, cps: 260, count: 0 }, { name: 'Cookie Bank', cost: 1400000, cps: 1400, count: 0 },
-      { name: 'Temple', cost: 20000000, cps: 7800, count: 0 }, { name: 'Wizard Tower', cost: 330000000, cps: 44000, count: 0 },
-      { name: 'Cookie Rocket', cost: 5100000000, cps: 260000, count: 0 }, { name: 'Time Machine', cost: 75000000000, cps: 1600000, count: 0 }
-    ];
-    let cookies = 0;
-    function loadCookie() {
-      try { const saved = JSON.parse(localStorage.getItem('cookieClickerSave') || '{}'); cookies = Number(saved.cookies) || 0; upgrades.forEach((u, i) => u.count = Math.max(0, Number(saved.counts?.[i]) || 0)); }
-      catch { cookies = 0; upgrades.forEach(u => u.count = 0); }
-    }
-    function saveCookie() { localStorage.setItem('cookieClickerSave', JSON.stringify({ cookies, counts: upgrades.map(u => u.count) })); }
-    function upgradeCost(u) { return Math.floor(u.cost * Math.pow(1.15, u.count)); }
-    function updateCookieDisplay() {
-      $('cookieCount').textContent = Math.floor(cookies).toLocaleString() + ' cookies';
-      $('cookieCps').textContent = 'Per second: ' + upgrades.reduce((sum, u) => sum + u.cps * u.count, 0).toFixed(1);
-      document.querySelectorAll('.upgrade').forEach((el, i) => el.classList.toggle('disabled', cookies < upgradeCost(upgrades[i])));
-    }
-    function drawCookieStore() {
-      const list = $('upgradeList'); list.replaceChildren();
-      upgrades.forEach((u, i) => { const item = document.createElement('div'); item.className = 'upgrade'; item.innerHTML = `<span>${u.name}<br><small>+${u.cps} cookies/sec · Cost: <span id="cost${i}">${upgradeCost(u).toLocaleString()}</span></small></span><strong id="count${i}">${u.count}</strong>`; item.onclick = () => {
-        const cost = upgradeCost(u); if (cookies >= cost) { cookies -= cost; u.count++; $('cost' + i).textContent = upgradeCost(u).toLocaleString(); $('count' + i).textContent = u.count; updateCookieDisplay(); saveCookie(); }
-      }; list.appendChild(item); });
-    }
-    $('bigCookie').onclick = () => { if (activeGame !== 'cookie') return; cookies++; updateCookieDisplay(); saveScore('Cookie', Math.floor(cookies)); saveCookie(); };
-    $('resetCookie').onclick = () => { if (confirm('Are you sure you want to wipe your cookie save?')) { cookies = 0; upgrades.forEach(u => u.count = 0); saveCookie(); drawCookieStore(); updateCookieDisplay(); } };
-    setInterval(() => {
-      if (activeGame !== 'cookie') return;
-      const cps = upgrades.reduce((sum, u) => sum + u.cps * u.count, 0);
-      if (cps > 0) { cookies += cps / 10; updateCookieDisplay(); saveScore('Cookie', Math.floor(cookies)); }
-    }, 100);
-    setInterval(() => { if (activeGame === 'cookie') saveCookie(); }, 10000);
-
-    // Sunnybrook Farm: tap empty plots to plant, then harvest ripe crops for coins.
-    const farmCanvas = $('farmCanvas'), farmCtx = farmCanvas.getContext('2d');
-    let farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) };
-    function loadFarm() {
-      try { const saved = JSON.parse(localStorage.getItem('sunnybrookFarm') || '{}'); farm = { ...farm, ...saved }; if (!Array.isArray(farm.plots) || farm.plots.length !== 12) farm.plots = Array(12).fill(0); }
-      catch { farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) }; }
-    }
-    function saveFarm() { localStorage.setItem('sunnybrookFarm', JSON.stringify(farm)); }
-    function startFarm() { loadFarm(); drawFarm(); }
-    function drawFarm() {
-      const ctx = farmCtx; ctx.clearRect(0, 0, 720, 390);
-      ctx.fillStyle = '#85d5ff'; ctx.fillRect(0, 0, 720, 220);
-      ctx.fillStyle = '#71aa4d'; ctx.fillRect(0, 220, 720, 170);
-      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(620, 60, 34, 0, Math.PI * 2); ctx.fill();
-      farm.plots.forEach((state, i) => {
-        const x = 35 + (i % 4) * 170, y = 240 + Math.floor(i / 4) * 72;
-        ctx.fillStyle = '#765334'; ctx.fillRect(x, y, 145, 56);
-        ctx.strokeStyle = '#d8b889'; ctx.lineWidth = 3; ctx.strokeRect(x, y, 145, 56);
-        if (state > 0) {
-          const ripe = state >= 3;
-          ctx.fillStyle = ripe ? '#ffd166' : '#5da344';
-          for (let c = 0; c < 4; c++) { ctx.beginPath(); ctx.arc(x + 30 + c * 28, y + 29 - (ripe ? 4 : 0), ripe ? 9 : 7, 0, Math.PI * 2); ctx.fill(); }
-          ctx.fillStyle = '#fff'; ctx.font = '12px system-ui'; ctx.fillText(ripe ? 'Harvest!' : 'Growing…', x + 45, y + 50);
-        } else { ctx.fillStyle = '#e8d4ac'; ctx.font = '13px system-ui'; ctx.fillText('Empty plot', x + 42, y + 33); }
-      });
-      $('farmCoins').textContent = farm.coins; $('farmHarvests').textContent = farm.harvests; $('farmLevel').textContent = farm.level;
-    }
-    farmCanvas.addEventListener('click', event => {
-      if (activeGame !== 'farm') return;
-      const rect = farmCanvas.getBoundingClientRect(), x = (event.clientX - rect.left) * 720 / rect.width, y = (event.clientY - rect.top) * 390 / rect.height;
-      const col = Math.floor((x - 35) / 170), row = Math.floor((y - 240) / 72), i = row * 4 + col;
-      if (col < 0 || col > 3 || row < 0 || row > 2 || x > 180 + col * 170 || y > 296 + row * 72) return;
-      if (!farm.plots[i]) {
-        if (farm.coins < 10) { $('farmMessage').textContent = 'You need 10 coins to plant seeds.'; return; }
-        farm.coins -= 10; farm.plots[i] = 1; $('farmMessage').textContent = 'Crop planted! It will grow over time.';
-      } else if (farm.plots[i] >= 3) { farm.plots[i] = 0; farm.coins += 18 + farm.level * 2; farm.harvests++; saveScore('Township Farm', farm.harvests); $('farmMessage').textContent = 'Harvest collected!'; }
-      else $('farmMessage').textContent = 'Still growing—come back in a few seconds.';
-      saveFarm(); drawFarm();
-    });
-    setInterval(() => { if (activeGame !== 'farm') return; farm.plots = farm.plots.map(v => v > 0 && v < 3 ? v + 1 : v); saveFarm(); drawFarm(); }, 3000);
-    $('farmUpgrade').onclick = () => { if (activeGame !== 'farm') return; const cost = farm.level * 100; if (farm.coins >= cost) { farm.coins -= cost; farm.level++; saveFarm(); drawFarm(); $('farmMessage').textContent = 'Farm upgraded! Harvests are worth more.'; } else $('farmMessage').textContent = `You need ${cost} coins to upgrade.`; };
-    $('farmReset').onclick = () => { if (confirm('Reset your farm?')) { farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) }; saveFarm(); drawFarm(); } };
-
-    // A small arcade racer with lanes, traffic, and a saved distance record.
-    const raceCanvas = $('raceCanvas'), raceCtx = raceCanvas.getContext('2d');
-    let race = { lane: 1, score: 0, obstacles: [], tick: 0, over: false };
-    function startRace() { cancelAnimationFrame(raceFrame); race = { lane: 1, score: 0, obstacles: [], tick: 0, over: false }; $('raceMessage').textContent = 'Avoid the other cars!'; raceFrame = requestAnimationFrame(runRace); }
-    function runRace() {
-      if (activeGame !== 'race') return;
-      const ctx = raceCtx; ctx.clearRect(0, 0, 420, 600);
-      ctx.fillStyle = '#407d45'; ctx.fillRect(0, 0, 420, 600); ctx.fillStyle = '#40434b'; ctx.fillRect(55, 0, 310, 600);
-      ctx.strokeStyle = '#fff'; ctx.setLineDash([28, 24]); ctx.lineWidth = 5; ctx.lineDashOffset = -(race.score % 52); [158, 262].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 600); ctx.stroke(); }); ctx.setLineDash([]);
-      if (!race.over) {
-        race.tick++; race.score += 1;
-        if (race.tick % 58 === 0) race.obstacles.push({ lane: Math.floor(Math.random() * 3), y: -100, color: ['#ff595e', '#ffca3a', '#9b5de5'][Math.floor(Math.random() * 3)] });
-        race.obstacles.forEach(car => car.y += 6 + race.score / 800);
-        const playerX = 106 + race.lane * 104;
-        if (race.obstacles.some(car => car.lane === race.lane && car.y > 455 && car.y < 565)) { race.over = true; saveScore('Turbo Racer', race.score); $('raceMessage').textContent = 'Crash! Tap Restart to race again.'; }
-        race.obstacles = race.obstacles.filter(car => car.y < 660);
-      }
-      race.obstacles.forEach(car => drawRaceCar(ctx, 106 + car.lane * 104, car.y, car.color));
-      drawRaceCar(ctx, 106 + race.lane * 104, 505, '#00d4ff');
-      $('raceDistance').textContent = race.score; $('raceBest').textContent = Number(getScores()['Turbo Racer']) || 0;
-      if (race.over) { ctx.fillStyle = '#111c'; ctx.fillRect(40, 245, 340, 90); ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center'; ctx.fillText('RACE OVER', 210, 285); ctx.font = '16px system-ui'; ctx.fillText('Tap Restart to try again', 210, 315); }
-      raceFrame = requestAnimationFrame(runRace);
-    }
-    function drawRaceCar(ctx, x, y, color) { ctx.fillStyle = '#111'; ctx.fillRect(x - 24, y - 36, 48, 70); ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x - 19, y - 40, 38, 76, 9); ctx.fill(); ctx.fillStyle = '#bde0fe'; ctx.fillRect(x - 13, y - 25, 26, 16); ctx.fillStyle = '#ffe66d'; ctx.fillRect(x - 15, y + 24, 8, 5); ctx.fillRect(x + 7, y + 24, 8, 5); }
-    function moveRace(dir) { if (activeGame === 'race' && !race.over) race.lane = Math.max(0, Math.min(2, race.lane + dir)); }
-    window.addEventListener('keydown', event => { if (activeGame === 'race') { if (['ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault(); if (event.code === 'ArrowLeft' || event.key.toLowerCase() === 'a') moveRace(-1); if (event.code === 'ArrowRight' || event.key.toLowerCase() === 'd') moveRace(1); } });
-
-    // A compact block sandbox: left click mines, right click places the selected block.
-    const craftCanvas = $('craftCanvas'), craftCtx = craftCanvas.getContext('2d');
-    const blockColors = { grass: '#63b34f', dirt: '#98643e', stone: '#9299a1', wood: '#a86b35' };
-    let craftWorld = [], selectedBlock = 'grass';
-    function startCraft() { if (!craftWorld.length) resetCraftWorld(); drawCraft(); }
-    function resetCraftWorld() { craftWorld = Array.from({ length: 10 }, (_, row) => Array.from({ length: 16 }, (_, col) => row > 6 + Math.round(Math.sin(col * .7) * 1.3) ? 'dirt' : row === 6 + Math.round(Math.sin(col * .7) * 1.3) ? 'grass' : null)); saveCraft(); drawCraft(); }
-    function saveCraft() { localStorage.setItem('blockcraftWorld', JSON.stringify(craftWorld)); }
-    function drawCraft() { craftCtx.clearRect(0, 0, 640, 400); craftCtx.fillStyle = '#8bd3ff'; craftCtx.fillRect(0, 0, 640, 400); for (let r=0;r<10;r++) for(let c=0;c<16;c++){const block=craftWorld[r]?.[c]; if(!block) continue; const x=c*40,y=r*40; craftCtx.fillStyle=blockColors[block]||'#777'; craftCtx.fillRect(x,y,40,40); craftCtx.strokeStyle='#26323855'; craftCtx.strokeRect(x,y,40,40); if(block==='grass'){craftCtx.fillStyle='#9be564';craftCtx.fillRect(x,y,40,6);} } let count=craftWorld.flat().filter(Boolean).length; $('craftCount').textContent=count; $('craftSelected').textContent=selectedBlock[0].toUpperCase()+selectedBlock.slice(1); }
-    try { const savedWorld = JSON.parse(localStorage.getItem('blockcraftWorld') || 'null'); if (Array.isArray(savedWorld) && savedWorld.length === 10) craftWorld = savedWorld; } catch {}
-    craftCanvas.addEventListener('pointerdown', event => { if(activeGame!=='craft')return; event.preventDefault(); const rect=craftCanvas.getBoundingClientRect(), c=Math.floor((event.clientX-rect.left)*16/rect.width), r=Math.floor((event.clientY-rect.top)*10/rect.height); if(c<0||c>15||r<0||r>9)return; if(event.button===2){if(!craftWorld[r][c]) craftWorld[r][c]=selectedBlock;} else craftWorld[r][c]=null; saveCraft(); drawCraft(); });
-    craftCanvas.addEventListener('contextmenu', event => event.preventDefault());
-    document.querySelectorAll('[data-block]').forEach(button => button.addEventListener('click', () => { selectedBlock=button.dataset.block; drawCraft(); }));
-    $('craftReset').onclick = () => { if(confirm('Create a new block world?')) resetCraftWorld(); };
-    document.querySelectorAll('[data-touch-game="race"]').forEach(button => button.addEventListener('click', () => { if(button.dataset.touchAction==='restart' && activeGame==='race' && race.over) startRace(); else if(button.dataset.touchAction==='left') moveRace(-1); else if(button.dataset.touchAction==='right') moveRace(1); }));
+    (() => {
+      const $ = id => document.getElementById(id);
+      const sections = ['miscSection','googleSection','youtubeSection','compilerSection','gamesSection','booksSection','updateSection','userSection','adminSection','readmeSection','scoreSection'];
+      function showPage(title, subtitle, section='') { if (window.stopPortedGame) window.stopPortedGame(); sections.forEach(id => $(id).classList.add('hidden')); $('portedGame').classList.add('hidden'); $('statusText').textContent=''; $('mainh').textContent=title; $('mainp').textContent=subtitle; if(section) $(section).classList.remove('hidden'); }
+      $('homeBtn').onclick=()=>showPage("Cam's Online Book List & More",'__Developed_By__ · __Cameron_Threadgill__ · __Version-Alpha.V__');
+      $('miscBtn').onclick=()=>showPage('Miscellaneous','Games, search, videos, and coding tools.','miscSection');
+      $('gamesBtn').onclick=()=>showPage('Game Arcade','Choose a classic game.','gamesSection');
+      $('googleBtn').onclick=()=>{showPage('Google Search','Search in the embedded results area.','googleSection');$('googleSearch').querySelector('input').focus();};
+      $('youtubeBtn').onclick=()=>{showPage('YouTube','Search or embed a video.','youtubeSection');$('youtubeSearchForm').querySelector('input').focus();};
+      $('compilerBtn').onclick=()=>showPage('Browser Code Playground','Edit project files and preview browser code.','compilerSection');
+      $('booksBtn').onclick=()=>{showPage('Book List','Software development references.','booksSection');renderBooks();};
+      $('updateBtn').onclick=()=>showPage('Suggest or Update a Book','Fill out the form below to send a book request.','updateSection');
+      $('contributorsBtn').onclick=()=>{showPage('Contributor Leaderboard','Top contributors to the library.','scoreSection');renderRows(contributors.map(x=>[x.name,x.score]));};
+      $('readmeBtn').onclick=()=>showPage('README','Project notes.','readmeSection');
+      $('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('statusText').textContent='Fullscreen is unavailable here.';}};
+      document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'Exit Fullscreen':'Fullscreen';});
+      $('youtubeForm').addEventListener('submit',e=>{e.preventDefault();const v=$('youtubeInput').value.trim();const m=v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([\w-]{11})/);const id=m?m[1]:(/^[\w-]{11}$/.test(v)?v:'');if(!id){$('statusText').textContent='Enter a valid YouTube URL or 11-character ID.';return;}$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);});
+      const books=[{title:'Eloquent JavaScript (4th Edition)',href:'https://eloquentjavascript.net/'},{title:'Introduction to Programming Using Java',href:'https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf'},{title:'Modern C by Jens Gustedt',href:'https://inria.hal.science/hal-02383654v2/file/modernC.pdf'},{title:'HTML5 Notes for Professionals',href:'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf'}];
+      let contributors=[{name:'MsMcCrimmon',score:3},{name:'MsAlston',score:2},{name:'MsForbes',score:1}];
+      try { const b=JSON.parse(localStorage.getItem('booksForCamBookList')||'null');if(Array.isArray(b))books.splice(0,books.length,...b);const c=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');if(Array.isArray(c))contributors=c; } catch {}
+      function renderBooks(){const ul=$('bookList');ul.replaceChildren();books.forEach(book=>{const li=document.createElement('li'),a=document.createElement('a');a.href=book.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=book.title;li.append(a);ul.append(li);});}
+      function renderRows(rows){const body=$('scoreRows');body.replaceChildren();rows.sort((a,b)=>Number(b[1])-Number(a[1])).forEach((row,i)=>{const tr=document.createElement('tr');[String(i+1),String(row[0]),String(row[1])].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});body.append(tr);});}
+      let viewCount=(Number(localStorage.getItem('booksForCamLocalViews'))||0)+1;localStorage.setItem('booksForCamLocalViews',String(viewCount));
+      let admin=false;
+      $('adminPanelBtn').onclick=()=>{showPage('Admin Panel','Admin tools for this browser.','adminSection');$('localViews').textContent=viewCount.toLocaleString();$('adminTools').classList.toggle('hidden',!admin);$('adminLoginForm').classList.toggle('hidden',admin);};
+      $('adminLoginForm').addEventListener('submit',e=>{e.preventDefault();if($('adminUsername').value.trim()!=='CameronT'||$('adminPassword').value!=='c22345223456T'){$('statusText').textContent='Admin username or password is incorrect.';return;}admin=true;$('adminLoginForm').classList.add('hidden');$('adminTools').classList.remove('hidden');$('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';$('statusText').textContent='Admin signed in. Changes are browser-local.';});
+      $('adminSignOutBtn').onclick=()=>{admin=false;$('adminTools').classList.add('hidden');$('adminLoginForm').classList.remove('hidden');};
+      $('adminBookForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;try{const url=new URL($('adminBookUrl').value);if(!['https:','http:'].includes(url.protocol))throw 0;books.push({title:$('adminBookTitle').value.trim(),href:url.href});localStorage.setItem('booksForCamBookList',JSON.stringify(books));e.target.reset();$('statusText').textContent='Book saved in this browser.';}catch{$('statusText').textContent='Enter a valid HTTP or HTTPS book URL.';}});
+      $('adminContributorForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;const name=$('adminContributorName').value.trim(),score=Number($('adminContributorScore').value);if(!name||!Number.isSafeInteger(score)||score<0)return;const prior=contributors.find(x=>x.name.toLowerCase()===name.toLowerCase());if(prior){prior.name=name;prior.score=score;}else contributors.push({name,score});localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));e.target.reset();$('statusText').textContent='Contributor data saved locally.';});
+      $('adminSaveGameScoresBtn').onclick=()=>{if(!admin)return;try{const data=JSON.parse($('adminGameScores').value||'{}');if(!data||typeof data!=='object'||Array.isArray(data))throw 0;localStorage.setItem('GlobalHighScores',JSON.stringify(data));$('statusText').textContent='Game scores saved locally.';}catch{$('statusText').textContent='Enter valid JSON data.';}};
+      $('signUpForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signUpName').value.trim(),key=name.toLowerCase(),pw=$('signUpPassword').value;let accounts={};try{accounts=JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');}catch{}if(name.length<3||name.length>24||key==='cameront'||accounts[key]){$('statusText').textContent=key==='cameront'?'That username is reserved.':'Username is invalid or already registered in this browser.';return;}try{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));accounts[key]={username:name,passwordHash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};localStorage.setItem('booksForCamLocalAccounts',JSON.stringify(accounts));setSignedIn(name);e.target.reset();}catch{$('statusText').textContent='Secure password hashing is unavailable in this browser.';}});
+      $('signInForm').addEventListener('submit',async e=>{e.preventDefault();let accounts={};try{accounts=JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');}catch{}const key=$('signInName').value.trim().toLowerCase();try{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('signInPassword').value));const value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');if(!accounts[key]||accounts[key].passwordHash!==value){$('statusText').textContent='Username or password is incorrect.';return;}setSignedIn(accounts[key].username);e.target.reset();}catch{$('statusText').textContent='Sign-in hashing is unavailable in this browser.';}});
+      function setSignedIn(name){$('authForms').classList.add('hidden');$('signedInPanel').classList.remove('hidden');$('signedInName').textContent=name;localStorage.setItem('booksForCamSignedIn',name);}
+      $('signOutBtn').onclick=()=>{$('authForms').classList.remove('hidden');$('signedInPanel').classList.add('hidden');localStorage.removeItem('booksForCamSignedIn');};
+      const remembered=localStorage.getItem('booksForCamSignedIn');if(remembered)setSignedIn(remembered);
+      $('responseForm').addEventListener('submit',e=>{e.preventDefault();$('statusText').textContent='Sending book request is not configured without a form service.';});
+      // Multi-file web playground: stores edits locally and only executes HTML/CSS/JS in its sandbox.
+      const filesKey='booksForCamIDEFiles';
+      const defaults=[{name:'index.html',language:'html',content:'<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My project</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>Edit the project files, then run the preview.</p>\n</body>\n</html>'},{name:'style.css',language:'css',content:'body { font-family: system-ui, sans-serif; padding: 2rem; color: #202734; }\nh1 { color: #1769d2; }'},{name:'app.js',language:'javascript',content:"document.querySelector('h1')?.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'It works!';\n});"}];
+      let files=defaults;try{const saved=JSON.parse(localStorage.getItem(filesKey)||'null');if(Array.isArray(saved)&&saved.length&&saved.every(f=>f&&typeof f.name==='string'&&typeof f.content==='string'))files=saved;}catch{}let active=0;
+      const snippets={'python-tkinter':'import tkinter as tk\n\nroot = tk.Tk()\nroot.title("Hello from Tkinter")\ntk.Label(root, text="Tkinter needs a local Python desktop runtime.").pack(padx=20, pady=20)\nroot.mainloop()\n','python-json':'import json\n\ndata = {"message": "Hello, world!"}\nprint(json.dumps(data, indent=2))\n','java-main':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n','c23-main':'#include <stdio.h>\n\nint main(void) {\n    puts("Hello, world!");\n    return 0;\n}\n'};
+      function persistFiles(){files[active].content=$('codeEditor').value;try{localStorage.setItem(filesKey,JSON.stringify(files));}catch{$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';}}
+      function paintFiles(){const list=$('fileList');list.replaceChildren();files.forEach((file,i)=>{const b=document.createElement('button');b.type='button';b.textContent=file.name;b.classList.toggle('active',i===active);b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>{persistFiles();active=i;paintFiles();};list.append(b);});$('codeEditor').value=files[active].content;}
+      $('codeEditor').addEventListener('input',persistFiles);
+      $('addFileBtn').onclick=()=>{persistFiles();const lang=$('compilerLanguage').value,ext={html:'.html',css:'.css',javascript:'.js',c23:'.c',python:'.py',java:'.java'},fallback={html:'page.html',css:'style.css',javascript:'app.js',c23:'main.c',python:'main.py',java:'Main.java'};let name=$('newFileName').value.trim()||fallback[lang];if(!/^[\w.-]+$/.test(name)){$('compilerStatus').textContent='Use a file name without spaces or folders.';return;}if(!name.includes('.'))name+=ext[lang];if(files.some(f=>f.name.toLowerCase()===name.toLowerCase())){$('compilerStatus').textContent='That file already exists.';return;}const starter={html:'<!doctype html>\n<html><head><meta charset="utf-8"><title>New page</title></head><body>\n  <h1>New page</h1>\n</body></html>',css:'/* Project styles */\n',javascript:'// Browser JavaScript\n',c23:'#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n',python:'# Python source; runtime is not available in this browser page.\n',java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n'};files.push({name,language:lang,content:starter[lang]});active=files.length-1;$('newFileName').value='';paintFiles();persistFiles();$('compilerStatus').textContent='Added '+name+'.';};
+      $('deleteFileBtn').onclick=()=>{if(files.length<2){$('compilerStatus').textContent='Keep at least one project file.';return;}files.splice(active,1);active=Math.min(active,files.length-1);paintFiles();persistFiles();$('compilerStatus').textContent='Selected file deleted.';};
+      $('insertSnippetBtn').onclick=()=>{const value=snippets[$('snippetSelect').value];if(!value){$('compilerStatus').textContent='Choose a snippet first.';return;}const editor=$('codeEditor');editor.setRangeText(value,editor.selectionStart,editor.selectionEnd,'end');persistFiles();$('compilerStatus').textContent='Source snippet inserted; no runtime or library was installed.';$('snippetSelect').value='';};
+      $('snippetSelect').onchange=()=>{const lang={'python-tkinter':'python','python-json':'python','java-main':'java','c23-main':'c23'}[$('snippetSelect').value];if(lang)$('compilerLanguage').value=lang;};
+      $('runCodeBtn').onclick=()=>{persistFiles();const html=files.find(f=>f.language==='html'||f.name.toLowerCase().endsWith('.html'));if(!html){$('compilerStatus').textContent='Add an HTML file to run a browser preview. C23, Python, and Java need runtimes not available in this page.';return;}const css=files.filter(f=>f.language==='css'||f.name.toLowerCase().endsWith('.css')).map(f=>f.content).join('\n'),js=files.filter(f=>f.language==='javascript'||f.name.toLowerCase().endsWith('.js')).map(f=>f.content).join('\n');let result=html.content;if(css){const tag='<style>\n'+css+'\n</style>';result=/<\/head>/i.test(result)?result.replace(/<\/head>/i,tag+'</head>'):tag+result;}if(js){const tag='<scr'+'ipt>\n'+js+'\n</scr'+'ipt>';result=/<\/body>/i.test(result)?result.replace(/<\/body>/i,tag+'</body>'):result+tag;}$('codePreview').srcdoc=result;$('compilerStatus').textContent='Preview refreshed from '+html.name+' with the project CSS and JavaScript files. Other languages are not executed.';};
+      paintFiles();$('compilerStatus').textContent='Edits save in this browser. Run the web preview to see HTML, CSS, and JavaScript.';$('runCodeBtn').click();
+      const gameNames=[['candy','Candy Crush'],['pacman','Pac-Man'],['chess','Chess'],['solitaire','Solitaire'],['mines','Minesweeper'],['checkers','Checkers'],['battleship','Battleship'],['poker','Poker'],['invaders','Space Invaders'],['tetris','Tetris'],['pong','Ping Pong'],['2048','2048']];
+      gameNames.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.dataset.game=id;b.textContent=name;$('gameChoices').append(b);b.onclick=()=>{sections.forEach(s=>$(s).classList.add('hidden'));$('gamesSection').classList.remove('hidden');$('portedGame').classList.remove('hidden');$('mainh').textContent=name;$('portedTitle').textContent=name;if(window.startPortedGame)window.startPortedGame(id);};});
+    })();
   </script>
   <script src="ported-games.js"></script>
 </body>
