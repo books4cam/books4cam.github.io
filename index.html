@@ -1,178 +1,723 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Books for Cam · Galaxy Arcade</title>
-  <style>
-    * { box-sizing: border-box; }
-    :root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
-    body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
-    body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
-    header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
-    header h1 { font-size:1.35rem; line-height:1.25; margin:.2em 0; }
-    nav { display:flex; flex-direction:column; gap:5px; margin-top:12px; }
-    main { min-width:0; width:100%; max-width:1100px; margin:0 auto; }
-    button,.button { display:inline-block; padding:9px 14px; margin:3px 4px 8px 0; border:1px solid #8d83ef; border-radius:7px; color:white; background:linear-gradient(135deg,#6558d3,#3479dc); font:inherit; cursor:pointer; text-decoration:none; }
-    button:hover,.button:hover { background:linear-gradient(135deg,#806ff0,#438ce9); }
-    button:disabled { opacity:.55; cursor:not-allowed; }
-    nav button { width:100%; margin:0; text-align:left; }
-    .hidden { display:none!important; }
-    section { min-width:0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#10142beF; box-shadow:0 10px 32px #0004; }
-    section + section { margin-top:14px; }
-    h2,h3 { color:#e7e2ff; }
-    a { color:#a9caff; }
-    input,textarea,select { color:#f3f2ff; background:#11152b; border:1px solid #625f95; border-radius:7px; font:inherit; padding:9px; }
-    input { width:100%; max-width:420px; margin:0 0 9px; }
-    textarea { width:100%; }
-    .notice { padding:10px 12px; border-left:4px solid #8a78ff; background:#171a38; }
-    .muted { color:var(--muted); }
-    .search-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:760px; margin:12px auto; }
-    .search-form input { max-width:none; flex:1; min-width:180px; margin:0; }
-    .embedded-window { display:block; width:100%; height:min(70vh,720px); min-height:360px; border:1px solid #625f95; border-radius:10px; background:white; }
-    #youtubeFrame { width:min(100%,800px); aspect-ratio:16/9; height:auto; border:0; background:#111; }
-    #codePreview { height:420px; min-height:280px; }
-    .ide-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:14px 0; }
-    .ide-toolbar label { display:flex; flex-direction:column; gap:4px; min-width:145px; font-size:.9rem; }
-    .ide-toolbar select,.ide-toolbar input { width:100%; max-width:260px; margin:0; }
-    .ide-layout { display:grid; grid-template-columns:minmax(145px,210px) minmax(0,1fr); gap:12px; align-items:start; }
-    .ide-files { padding:10px; border:1px solid #464873; border-radius:9px; background:#11152b; }
-    .ide-files h3 { margin:0 0 8px; }
-    #fileList { display:flex; flex-direction:column; gap:5px; }
-    #fileList button { margin:0; padding:7px 9px; text-align:left; overflow-wrap:anywhere; background:#202447; border-color:#454b75; }
-    #fileList button.active { background:#5146a8; border-color:#a69bff; }
-    .ide-editor { min-width:0; }
-    #codeEditor { display:block; min-height:340px; resize:vertical; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
-    #compilerStatus { min-height:1.5em; }
-    #authForms { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
-    #authForms form { display:flex; flex-direction:column; align-items:stretch; padding:14px; border:1px solid #464873; border-radius:10px; background:#141832; }
-    #adminSection,#userSection { background:#11152b; }
-    table { width:100%; max-width:600px; border-collapse:collapse; margin:12px 0; }
-    th,td { padding:9px 12px; text-align:left; border-bottom:1px solid #414667; }
-    th { background:#312b70; }
-    tr:nth-child(even) { background:#161a32; }
-    .game-panel { margin-top:16px; padding:16px; border:1px solid #514c87; border-radius:10px; background:linear-gradient(145deg,#171a38,#101426); }
-    #portedGame { width:100%; }
-    #portedStage { width:100%; max-width:720px; margin:0 auto; }
-    #portedStage .pg-toolbar,#portedStage .pg-mobile { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:10px 0; }
-    #portedStage .pg-toolbar span { font-weight:700; }
-    #portedStage .pg-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:min(100%,520px); margin:12px auto; gap:3px; }
-    #portedStage .pg-cell { min-width:0; aspect-ratio:1; padding:2px; border:1px solid #6d739c; border-radius:5px; background:#e7eaf0; color:#1d2430; font:700 clamp(.6rem,4vw,1.35rem)/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
-    #portedStage .pg-grid .dark { background:#8d624f; } #portedStage .pg-grid .light { background:#e8d9bd; }
-    #portedStage .candy-cell { background:#2d4664; } #portedStage .wall { background:#23386c; }
-    #portedStage .revealed,#portedStage .hit { background:#b9c3ce; } #portedStage .miss { background:#4f7893; }
-    #portedStage .sea-cell { background:#307d9d; } #portedStage .block { background:#166ca0; }
-    #portedStage .tile-0 { background:#cdc1b1; } #portedStage .tile-2 { background:#eee4da; } #portedStage .tile-4 { background:#ede0c8; }
-    #portedStage .tile-8 { background:#f2b179; } #portedStage .tile-16 { background:#f59563; } #portedStage .tile-32 { background:#f67c5f; } #portedStage .tile-64 { background:#f65e3b;color:white; }
-    #portedStage .pg-canvas { width:min(100%,520px); height:auto; margin:10px auto; background:#080d24; border-radius:8px; }
-    #portedStage .pg-mobile button,#portedStage .pg-toolbar button,#portedStage #pokerDraw,#portedStage [data-stock] { min-width:48px; min-height:44px; padding:8px 12px; border:0; border-radius:7px; color:white; background:#1769d2; font:inherit; touch-action:manipulation; }
-    #portedStage .sol-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
-    #portedStage .sol-waste,#portedStage .sol-col,#portedStage .playing-card { padding:8px; border:1px solid #b5b8d8; border-radius:7px; background:repeating-linear-gradient(135deg,#f8f7ff 0 7px,#eeeff9 7px 14px); color:#20243c; font-weight:700; }
-    #portedStage .sol-cols { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
-    #portedStage .sol-col { min-height:150px; padding:3px; display:flex; flex-direction:column; align-items:center; gap:3px; }
-    #portedStage .sol-card { display:block; width:100%; min-height:25px; border-radius:4px; background:repeating-linear-gradient(45deg,#243967 0 6px,#2f4a7c 6px 12px); color:white; font-size:.75rem; }
-    #portedStage .sol-card.up { background:repeating-linear-gradient(135deg,#fff 0 8px,#f1f2fa 8px 16px); color:#202734; }
-    #portedStage .sol-card.chosen,#portedStage .playing-card.chosen { outline:3px solid #ffc83d; }
-    #portedStage .poker-hand { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:15px 0; }
-    #portedStage .playing-card { width:64px; height:88px; }
-    @media(max-width:760px) { body { grid-template-columns:1fr; gap:12px; padding:10px; } header { position:static; max-height:none; padding:10px; } nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } nav button { text-align:center; } }
-    @media(max-width:620px) { .ide-layout { grid-template-columns:1fr; } #fileList { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); } #portedStage .pg-grid { gap:2px; } #portedStage .sol-cols { gap:2px; } #portedStage .sol-card { font-size:.62rem; } #portedStage .sol-col { min-height:115px; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Books for Cam · Galaxy Arcade</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: dark; --panel:#11152b; --line:#514c87; --accent:#8174f2; --text:#e8eaff; --muted:#b7bddc; }
+body { min-height:100vh; margin:0; padding:16px; display:grid; grid-template-columns:minmax(190px,240px) minmax(0,1fr); gap:22px; align-items:start; color:var(--text); background:radial-gradient(ellipse at 70% 0%,#25215e 0,#10112d 42%,#070916 100%); font:16px/1.5 system-ui,sans-serif; }
+body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 10% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 77% 26%,#d8d3ff 98%,transparent),radial-gradient(1px 1px at 43% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#c6d7ff 98%,transparent); background-size:220px 190px,290px 230px,310px 270px,360px 300px; }
+header { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:14px; border:1px solid #6b65a8; border-radius:12px; background:linear-gradient(160deg,#171a3b,#111326); box-shadow:0 12px 36px #0008; }
+header h1 { font-size:1.35rem; line-height:1.25; margin:.2em 0; }
+nav { display:flex; flex-direction:column; gap:5px; margin-top:12px; }
+main { min-width:0; width:100%; max-width:1100px; margin:0 auto; }
+button,.button { display:inline-block; padding:9px 14px; margin:3px 4px 8px 0; border:1px solid #8d83ef; border-radius:7px; color:white; background:linear-gradient(135deg,#6558d3,#3479dc); font:inherit; cursor:pointer; text-decoration:none; }
+button:hover,.button:hover { background:linear-gradient(135deg,#806ff0,#438ce9); }
+button:disabled { opacity:.55; cursor:not-allowed; }
+nav button { width:100%; margin:0; text-align:left; }
+.hidden { display:none!important; }
+section { min-width:0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#10142beF; box-shadow:0 10px 32px #0004; }
+section + section { margin-top:14px; }
+h2,h3 { color:#e7e2ff; }
+a { color:#a9caff; }
+input,textarea,select { color:#f3f2ff; background:#11152b; border:1px solid #625f95; border-radius:7px; font:inherit; padding:9px; }
+input { width:100%; max-width:420px; margin:0 0 9px; }
+textarea { width:100%; }
+.notice { padding:10px 12px; border-left:4px solid #8a78ff; background:#171a38; }
+.muted { color:var(--muted); }
+.search-form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:760px; margin:12px auto; }
+.search-form input { max-width:none; flex:1; min-width:180px; margin:0; }
+.embedded-window { display:block; width:100%; height:min(70vh,720px); min-height:360px; border:1px solid #625f95; border-radius:10px; background:white; }
+#youtubeFrame { width:min(100%,800px); aspect-ratio:16/9; height:auto; border:0; background:#111; }
+#codePreview { height:420px; min-height:280px; }
+.ide-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin:14px 0; }
+.ide-toolbar label { display:flex; flex-direction:column; gap:4px; min-width:145px; font-size:.9rem; }
+.ide-toolbar select,.ide-toolbar input { width:100%; max-width:260px; margin:0; }
+.ide-layout { display:grid; grid-template-columns:minmax(145px,210px) minmax(0,1fr); gap:12px; align-items:start; }
+.ide-files { padding:10px; border:1px solid #464873; border-radius:9px; background:#11152b; }
+.ide-files h3 { margin:0 0 8px; }
+#fileList { display:flex; flex-direction:column; gap:5px; }
+#fileList button { margin:0; padding:7px 9px; text-align:left; overflow-wrap:anywhere; background:#202447; border-color:#454b75; }
+#fileList button.active { background:#5146a8; border-color:#a69bff; }
+.ide-editor { min-width:0; }
+#codeEditor { display:block; min-height:340px; resize:vertical; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; }
+#compilerStatus { min-height:1.5em; }
+#authForms { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+#authForms form,.msg-form,.admin-card { display:flex; flex-direction:column; align-items:stretch; padding:14px; border:1px solid #464873; border-radius:10px; background:#141832; margin:12px 0; }
+#adminSection,#userSection { background:#11152b; }
+.mailbox-box { margin:12px 0; padding:12px; border:1px solid #464873; border-radius:10px; background:#141832; max-height:340px; overflow-y:auto; }
+.mail-item { padding:10px; border-bottom:1px solid #313558; }
+.mail-item:last-child { border-bottom:none; }
+.mail-item.unread { border-left:3px solid #8174f2; background:#1b1f40; }
+.mail-meta { font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+.mail-actions { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+.mail-actions button { padding:4px 9px; font-size:.82rem; margin:0; }
+.badge { display:inline-block; padding:1px 7px; margin-left:6px; border-radius:999px; background:#e04f5f; color:#fff; font-size:.78rem; font-weight:700; vertical-align:middle; }
+table { width:100%; max-width:600px; border-collapse:collapse; margin:12px 0; }
+th,td { padding:9px 12px; text-align:left; border-bottom:1px solid #414667; }
+th { background:#312b70; }
+tr:nth-child(even) { background:#161a32; }
+.game-panel { margin-top:16px; padding:16px; border:1px solid #514c87; border-radius:10px; background:linear-gradient(145deg,#171a38,#101426); }
+#portedGame { width:100%; }
+#portedStage { width:100%; max-width:720px; margin:0 auto; }
+#portedStage .pg-toolbar,#portedStage .pg-mobile { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:10px 0; }
+#portedStage .pg-toolbar span { font-weight:700; }
+#portedStage .pg-grid { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:min(100%,520px); margin:12px auto; gap:3px; }
+#portedStage .pg-cell { min-width:0; aspect-ratio:1; padding:2px; border:1px solid #6d739c; border-radius:5px; background:#e7eaf0; color:#1d2430; font:700 clamp(.6rem,4vw,1.35rem)/1 system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+#portedStage .pg-grid .dark { background:#8d624f; } #portedStage .pg-grid .light { background:#e8d9bd; }
+#portedStage .candy-cell { background:#2d4664; } #portedStage .wall { background:#23386c; }
+#portedStage .revealed,#portedStage .hit { background:#b9c3ce; } #portedStage .miss { background:#4f7893; }
+#portedStage .sea-cell { background:#307d9d; } #portedStage .block { background:#166ca0; }
+#portedStage .tile-0 { background:#cdc1b1; } #portedStage .tile-2 { background:#eee4da; } #portedStage .tile-4 { background:#ede0c8; }
+#portedStage .tile-8 { background:#f2b179; } #portedStage .tile-16 { background:#f59563; } #portedStage .tile-32 { background:#f67c5f; } #portedStage .tile-64 { background:#f65e3b;color:white; }
+#portedStage .pg-canvas { width:min(100%,520px); height:auto; margin:10px auto; background:#080d24; border-radius:8px; }
+#portedStage .pg-mobile button,#portedStage .pg-toolbar button,#portedStage #pokerDraw,#portedStage [data-stock] { min-width:48px; min-height:44px; padding:8px 12px; border:0; border-radius:7px; color:white; background:#1769d2; font:inherit; touch-action:manipulation; }
+#portedStage .sol-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+#portedStage .sol-waste,#portedStage .sol-col,#portedStage .playing-card { padding:8px; border:1px solid #625f95; border-radius:7px; background:#1c2142; color:#f3f2ff; }
+</style>
 </head>
 <body>
-  <header>
-    <h1 id="mainh">Cam's Online Book List &amp; More</h1>
-    <p id="mainp">__Developed_By__<br>__Cameron_Threadgill__<br>__Version-Alpha.V__</p>
-    <nav aria-label="Main navigation">
-      <button id="homeBtn" type="button">Home</button>
-      <button id="booksBtn" type="button">View List</button>
-      <button id="updateBtn" type="button">Update Books</button>
-      <button id="contributorsBtn" type="button">Contributor Leaderboard</button>
-      <button id="miscBtn" type="button">Miscellaneous</button>
-      <button id="fullscreenBtn" type="button">Fullscreen</button>
-      <button id="readmeBtn" type="button">ReadMe</button>
-    </nav>
-  </header>
-  <main>
-    <section id="miscSection" class="hidden"><h2>Miscellaneous</h2><p>Games, search, videos, and coding tools.</p>
-      <button id="gamesBtn" type="button">Play a Game</button><button id="googleBtn" type="button">Google</button><button id="youtubeBtn" type="button">YouTube</button><button id="compilerBtn" type="button">Code Playground</button><button id="userPanelBtn" type="button">User Panel</button><button id="adminPanelBtn" type="button">Admin Panel</button>
-    </section>
-    <section id="googleSection" class="hidden"><h2>Google Search</h2><p class="notice">Google may block search pages from being embedded. If it does, the browser will display its frame policy message.</p><form id="googleSearch" class="search-form" action="https://www.google.com/search" method="get" target="googleResults"><input name="q" type="search" aria-label="Search Google" placeholder="Search Google…" required><button type="submit">Search</button></form><iframe id="googleResults" name="googleResults" class="embedded-window" title="Google results" referrerpolicy="no-referrer"></iframe></section>
-    <section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://www.youtube.com/results" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>
-    <section id="compilerSection" class="hidden">
-      <h2>Browser Code Playground</h2>
-      <p class="notice">Manage a project as multiple files and preview HTML, CSS, and JavaScript. C23, Python, and Java source can be edited here, but this browser-only page has no compilers or language runtimes. Tkinter needs a local Python desktop environment; snippets do not install libraries.</p>
-      <div class="ide-toolbar">
-        <label>New file language<select id="compilerLanguage"><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="c23">C23</option><option value="python">Python</option><option value="java">Java</option></select></label>
-        <label>File name<input id="newFileName" type="text" placeholder="e.g. app.js" autocomplete="off"></label><button id="addFileBtn" type="button">Add file</button><button id="deleteFileBtn" type="button">Delete selected</button>
-        <label>Insert example<select id="snippetSelect"><option value="">Choose a snippet…</option><option value="python-tkinter">Python · Tkinter window</option><option value="python-json">Python · JSON</option><option value="java-main">Java · Main class</option><option value="c23-main">C23 · Main program</option></select></label><button id="insertSnippetBtn" type="button">Insert snippet</button>
-      </div>
-      <div class="ide-layout"><aside class="ide-files"><h3>Project files</h3><div id="fileList"></div></aside><div class="ide-editor"><label for="codeEditor">Selected file</label><textarea id="codeEditor" spellcheck="false" aria-label="Selected project file source"></textarea><button id="runCodeBtn" type="button">Run web preview</button><p id="compilerStatus" class="notice" aria-live="polite"></p><h3>Preview</h3><iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe></div></div>
-    </section>
-    <section id="gamesSection" class="hidden"><h2>Game Arcade</h2><p>Pick a game from the Classic Arcade Collection.</p><div id="gameChoices"></div><div id="portedGame" class="game-panel hidden"><h2 id="portedTitle">Classic Game</h2><p id="portedStatus" aria-live="polite"></p><div id="portedStage"></div></div></section>
-    <section id="booksSection" class="hidden"><h2>Cam’s Software Development Reference Library</h2><ul id="bookList"></ul></section>
-    <section id="updateSection" class="hidden"><h2>Suggest or Update a Book</h2><p>Fill out the form below to send a book request.</p><form id="responseForm"><input type="text" name="BOOK TITLE" placeholder="Book name" required><input type="text" name="Date" placeholder="Date" required><input type="text" name="Message" placeholder="Message"><input type="text" name="NAME" placeholder="Your name"><button id="submitBtn" type="submit">Submit</button></form></section>
-    <section id="userSection" class="hidden"><h2>User Panel</h2><p class="notice">Profiles are stored only in this browser. They are not secure accounts and cannot sync between devices.</p><div id="authForms"><form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form><form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form></div><div id="signedInPanel" class="hidden"><p>Signed in as <strong id="signedInName"></strong></p><button id="signOutBtn" type="button">Sign out</button></div></section>
-    <section id="adminSection" class="hidden"><h2>Admin Panel</h2><p class="notice">This client-side admin login and browser storage are not secure or shared across visitors.</p><p>Views on this browser: <strong id="localViews">0</strong></p><form id="adminLoginForm"><input id="adminUsername" placeholder="Admin username" required><input id="adminPassword" type="password" placeholder="Admin password" required><button type="submit">Admin sign in</button></form><div id="adminTools" class="hidden"><p>Signed in as CameronT <button id="adminSignOutBtn" type="button">Admin sign out</button></p><h3>Add a book</h3><form id="adminBookForm"><input id="adminBookTitle" placeholder="Book title" required><input id="adminBookUrl" type="url" placeholder="https://…" required><button type="submit">Add book</button></form><h3>Contributor leaderboard</h3><form id="adminContributorForm"><input id="adminContributorName" placeholder="Contributor name" required><input id="adminContributorScore" type="number" min="0" step="1" placeholder="Books contributed" required><button type="submit">Save contributor</button></form><h3>Game leaderboard data</h3><textarea id="adminGameScores" rows="7" aria-label="Leaderboard JSON"></textarea><button id="adminSaveGameScoresBtn" type="button">Save game scores</button></div></section>
-    <section id="readmeSection" class="hidden"><h2 id="readmeHeading">README</h2><p id="readmeText">A galaxy-themed book library, game arcade, and browser web playground.</p></section>
-    <section id="scoreSection" class="hidden"><h2 id="scoreHeading">Contributor Leaderboard</h2><table><thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead><tbody id="scoreRows"></tbody></table></section>
-    <p id="statusText" aria-live="polite"></p>
-  </main>
-  <script>
-    (() => {
-      const $ = id => document.getElementById(id);
-      const sections = ['miscSection','googleSection','youtubeSection','compilerSection','gamesSection','booksSection','updateSection','userSection','adminSection','readmeSection','scoreSection'];
-      function showPage(title, subtitle, section='') { if (window.stopPortedGame) window.stopPortedGame(); sections.forEach(id => $(id).classList.add('hidden')); $('portedGame').classList.add('hidden'); $('statusText').textContent=''; $('mainh').textContent=title; $('mainp').textContent=subtitle; if(section) $(section).classList.remove('hidden'); }
-      $('homeBtn').onclick=()=>showPage("Cam's Online Book List & More",'__Developed_By__ · __Cameron_Threadgill__ · __Version-Alpha.V__');
-      $('miscBtn').onclick=()=>showPage('Miscellaneous','Games, search, videos, and coding tools.','miscSection');
-      $('gamesBtn').onclick=()=>showPage('Game Arcade','Choose a classic game.','gamesSection');
-      $('googleBtn').onclick=()=>{showPage('Google Search','Search in the embedded results area.','googleSection');$('googleSearch').querySelector('input').focus();};
-      $('youtubeBtn').onclick=()=>{showPage('YouTube','Search or embed a video.','youtubeSection');$('youtubeSearchForm').querySelector('input').focus();};
-      $('compilerBtn').onclick=()=>showPage('Browser Code Playground','Edit project files and preview browser code.','compilerSection');
-      $('booksBtn').onclick=()=>{showPage('Book List','Software development references.','booksSection');renderBooks();};
-      $('updateBtn').onclick=()=>showPage('Suggest or Update a Book','Fill out the form below to send a book request.','updateSection');
-      $('contributorsBtn').onclick=()=>{showPage('Contributor Leaderboard','Top contributors to the library.','scoreSection');renderRows(contributors.map(x=>[x.name,x.score]));};
-      $('readmeBtn').onclick=()=>showPage('README','Project notes.','readmeSection');
-      $('fullscreenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{$('statusText').textContent='Fullscreen is unavailable here.';}};
-      document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'Exit Fullscreen':'Fullscreen';});
-      $('youtubeForm').addEventListener('submit',e=>{e.preventDefault();const v=$('youtubeInput').value.trim();const m=v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([\w-]{11})/);const id=m?m[1]:(/^[\w-]{11}$/.test(v)?v:'');if(!id){$('statusText').textContent='Enter a valid YouTube URL or 11-character ID.';return;}$('youtubeFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);});
-      const books=[{title:'Eloquent JavaScript (4th Edition)',href:'https://eloquentjavascript.net/'},{title:'Introduction to Programming Using Java',href:'https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf'},{title:'Modern C by Jens Gustedt',href:'https://inria.hal.science/hal-02383654v2/file/modernC.pdf'},{title:'HTML5 Notes for Professionals',href:'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf'}];
-      let contributors=[{name:'MsMcCrimmon',score:3},{name:'MsAlston',score:2},{name:'MsForbes',score:1}];
-      try { const b=JSON.parse(localStorage.getItem('booksForCamBookList')||'null');if(Array.isArray(b))books.splice(0,books.length,...b);const c=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');if(Array.isArray(c))contributors=c; } catch {}
-      function renderBooks(){const ul=$('bookList');ul.replaceChildren();books.forEach(book=>{const li=document.createElement('li'),a=document.createElement('a');a.href=book.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=book.title;li.append(a);ul.append(li);});}
-      function renderRows(rows){const body=$('scoreRows');body.replaceChildren();rows.sort((a,b)=>Number(b[1])-Number(a[1])).forEach((row,i)=>{const tr=document.createElement('tr');[String(i+1),String(row[0]),String(row[1])].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});body.append(tr);});}
-      let viewCount=(Number(localStorage.getItem('booksForCamLocalViews'))||0)+1;localStorage.setItem('booksForCamLocalViews',String(viewCount));
-      let admin=false;
-      $('adminPanelBtn').onclick=()=>{showPage('Admin Panel','Admin tools for this browser.','adminSection');$('localViews').textContent=viewCount.toLocaleString();$('adminTools').classList.toggle('hidden',!admin);$('adminLoginForm').classList.toggle('hidden',admin);};
-      $('adminLoginForm').addEventListener('submit',e=>{e.preventDefault();if($('adminUsername').value.trim()!=='CameronT'||$('adminPassword').value!=='c22345223456T'){$('statusText').textContent='Admin username or password is incorrect.';return;}admin=true;$('adminLoginForm').classList.add('hidden');$('adminTools').classList.remove('hidden');$('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';$('statusText').textContent='Admin signed in. Changes are browser-local.';});
-      $('adminSignOutBtn').onclick=()=>{admin=false;$('adminTools').classList.add('hidden');$('adminLoginForm').classList.remove('hidden');};
-      $('adminBookForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;try{const url=new URL($('adminBookUrl').value);if(!['https:','http:'].includes(url.protocol))throw 0;books.push({title:$('adminBookTitle').value.trim(),href:url.href});localStorage.setItem('booksForCamBookList',JSON.stringify(books));e.target.reset();$('statusText').textContent='Book saved in this browser.';}catch{$('statusText').textContent='Enter a valid HTTP or HTTPS book URL.';}});
-      $('adminContributorForm').addEventListener('submit',e=>{e.preventDefault();if(!admin)return;const name=$('adminContributorName').value.trim(),score=Number($('adminContributorScore').value);if(!name||!Number.isSafeInteger(score)||score<0)return;const prior=contributors.find(x=>x.name.toLowerCase()===name.toLowerCase());if(prior){prior.name=name;prior.score=score;}else contributors.push({name,score});localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));e.target.reset();$('statusText').textContent='Contributor data saved locally.';});
-      $('adminSaveGameScoresBtn').onclick=()=>{if(!admin)return;try{const data=JSON.parse($('adminGameScores').value||'{}');if(!data||typeof data!=='object'||Array.isArray(data))throw 0;localStorage.setItem('GlobalHighScores',JSON.stringify(data));$('statusText').textContent='Game scores saved locally.';}catch{$('statusText').textContent='Enter valid JSON data.';}};
-      $('signUpForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signUpName').value.trim(),key=name.toLowerCase(),pw=$('signUpPassword').value;let accounts={};try{accounts=JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');}catch{}if(name.length<3||name.length>24||key==='cameront'||accounts[key]){$('statusText').textContent=key==='cameront'?'That username is reserved.':'Username is invalid or already registered in this browser.';return;}try{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));accounts[key]={username:name,passwordHash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};localStorage.setItem('booksForCamLocalAccounts',JSON.stringify(accounts));setSignedIn(name);e.target.reset();}catch{$('statusText').textContent='Secure password hashing is unavailable in this browser.';}});
-      $('signInForm').addEventListener('submit',async e=>{e.preventDefault();let accounts={};try{accounts=JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');}catch{}const key=$('signInName').value.trim().toLowerCase();try{const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('signInPassword').value));const value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');if(!accounts[key]||accounts[key].passwordHash!==value){$('statusText').textContent='Username or password is incorrect.';return;}setSignedIn(accounts[key].username);e.target.reset();}catch{$('statusText').textContent='Sign-in hashing is unavailable in this browser.';}});
-      function setSignedIn(name){$('authForms').classList.add('hidden');$('signedInPanel').classList.remove('hidden');$('signedInName').textContent=name;localStorage.setItem('booksForCamSignedIn',name);}
-      $('signOutBtn').onclick=()=>{$('authForms').classList.remove('hidden');$('signedInPanel').classList.add('hidden');localStorage.removeItem('booksForCamSignedIn');};
-      const remembered=localStorage.getItem('booksForCamSignedIn');if(remembered)setSignedIn(remembered);
-      $('responseForm').addEventListener('submit',e=>{e.preventDefault();$('statusText').textContent='Sending book request is not configured without a form service.';});
-      // Multi-file web playground: stores edits locally and only executes HTML/CSS/JS in its sandbox.
-      const filesKey='booksForCamIDEFiles';
-      const defaults=[{name:'index.html',language:'html',content:'<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My project</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>Edit the project files, then run the preview.</p>\n</body>\n</html>'},{name:'style.css',language:'css',content:'body { font-family: system-ui, sans-serif; padding: 2rem; color: #202734; }\nh1 { color: #1769d2; }'},{name:'app.js',language:'javascript',content:"document.querySelector('h1')?.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'It works!';\n});"}];
-      let files=defaults;try{const saved=JSON.parse(localStorage.getItem(filesKey)||'null');if(Array.isArray(saved)&&saved.length&&saved.every(f=>f&&typeof f.name==='string'&&typeof f.content==='string'))files=saved;}catch{}let active=0;
-      const snippets={'python-tkinter':'import tkinter as tk\n\nroot = tk.Tk()\nroot.title("Hello from Tkinter")\ntk.Label(root, text="Tkinter needs a local Python desktop runtime.").pack(padx=20, pady=20)\nroot.mainloop()\n','python-json':'import json\n\ndata = {"message": "Hello, world!"}\nprint(json.dumps(data, indent=2))\n','java-main':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n','c23-main':'#include <stdio.h>\n\nint main(void) {\n    puts("Hello, world!");\n    return 0;\n}\n'};
-      function persistFiles(){files[active].content=$('codeEditor').value;try{localStorage.setItem(filesKey,JSON.stringify(files));}catch{$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';}}
-      function paintFiles(){const list=$('fileList');list.replaceChildren();files.forEach((file,i)=>{const b=document.createElement('button');b.type='button';b.textContent=file.name;b.classList.toggle('active',i===active);b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>{persistFiles();active=i;paintFiles();};list.append(b);});$('codeEditor').value=files[active].content;}
-      $('codeEditor').addEventListener('input',persistFiles);
-      $('addFileBtn').onclick=()=>{persistFiles();const lang=$('compilerLanguage').value,ext={html:'.html',css:'.css',javascript:'.js',c23:'.c',python:'.py',java:'.java'},fallback={html:'page.html',css:'style.css',javascript:'app.js',c23:'main.c',python:'main.py',java:'Main.java'};let name=$('newFileName').value.trim()||fallback[lang];if(!/^[\w.-]+$/.test(name)){$('compilerStatus').textContent='Use a file name without spaces or folders.';return;}if(!name.includes('.'))name+=ext[lang];if(files.some(f=>f.name.toLowerCase()===name.toLowerCase())){$('compilerStatus').textContent='That file already exists.';return;}const starter={html:'<!doctype html>\n<html><head><meta charset="utf-8"><title>New page</title></head><body>\n  <h1>New page</h1>\n</body></html>',css:'/* Project styles */\n',javascript:'// Browser JavaScript\n',c23:'#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n',python:'# Python source; runtime is not available in this browser page.\n',java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n'};files.push({name,language:lang,content:starter[lang]});active=files.length-1;$('newFileName').value='';paintFiles();persistFiles();$('compilerStatus').textContent='Added '+name+'.';};
-      $('deleteFileBtn').onclick=()=>{if(files.length<2){$('compilerStatus').textContent='Keep at least one project file.';return;}files.splice(active,1);active=Math.min(active,files.length-1);paintFiles();persistFiles();$('compilerStatus').textContent='Selected file deleted.';};
-      $('insertSnippetBtn').onclick=()=>{const value=snippets[$('snippetSelect').value];if(!value){$('compilerStatus').textContent='Choose a snippet first.';return;}const editor=$('codeEditor');editor.setRangeText(value,editor.selectionStart,editor.selectionEnd,'end');persistFiles();$('compilerStatus').textContent='Source snippet inserted; no runtime or library was installed.';$('snippetSelect').value='';};
-      $('snippetSelect').onchange=()=>{const lang={'python-tkinter':'python','python-json':'python','java-main':'java','c23-main':'c23'}[$('snippetSelect').value];if(lang)$('compilerLanguage').value=lang;};
-      $('runCodeBtn').onclick=()=>{persistFiles();const html=files.find(f=>f.language==='html'||f.name.toLowerCase().endsWith('.html'));if(!html){$('compilerStatus').textContent='Add an HTML file to run a browser preview. C23, Python, and Java need runtimes not available in this page.';return;}const css=files.filter(f=>f.language==='css'||f.name.toLowerCase().endsWith('.css')).map(f=>f.content).join('\n'),js=files.filter(f=>f.language==='javascript'||f.name.toLowerCase().endsWith('.js')).map(f=>f.content).join('\n');let result=html.content;if(css){const tag='<style>\n'+css+'\n</style>';result=/<\/head>/i.test(result)?result.replace(/<\/head>/i,tag+'</head>'):tag+result;}if(js){const tag='<scr'+'ipt>\n'+js+'\n</scr'+'ipt>';result=/<\/body>/i.test(result)?result.replace(/<\/body>/i,tag+'</body>'):result+tag;}$('codePreview').srcdoc=result;$('compilerStatus').textContent='Preview refreshed from '+html.name+' with the project CSS and JavaScript files. Other languages are not executed.';};
-      paintFiles();$('compilerStatus').textContent='Edits save in this browser. Run the web preview to see HTML, CSS, and JavaScript.';$('runCodeBtn').click();
-      const gameNames=[['candy','Candy Crush'],['pacman','Pac-Man'],['chess','Chess'],['solitaire','Solitaire'],['mines','Minesweeper'],['checkers','Checkers'],['battleship','Battleship'],['poker','Poker'],['invaders','Space Invaders'],['tetris','Tetris'],['pong','Ping Pong'],['2048','2048']];
-      gameNames.forEach(([id,name])=>{const b=document.createElement('button');b.type='button';b.dataset.game=id;b.textContent=name;$('gameChoices').append(b);b.onclick=()=>{sections.forEach(s=>$(s).classList.add('hidden'));$('gamesSection').classList.remove('hidden');$('portedGame').classList.remove('hidden');$('mainh').textContent=name;$('portedTitle').textContent=name;if(window.startPortedGame)window.startPortedGame(id);};});
-    })();
-  </script>
-  <script src="ported-games.js"></script>
+<header>
+<h1 id="mainh">Books for Cam</h1>
+<p id="statusText" class="muted" aria-live="polite">Welcome to Books for Cam.</p>
+<nav>
+<button id="booksBtn" type="button">Library</button>
+<button id="updateBtn" type="button">Update Books</button>
+<button id="contributorsBtn" type="button">Contributor Leaderboard</button>
+<button id="miscBtn" type="button">Miscellaneous<span id="navUnreadBadge" class="badge hidden">0</span></button>
+<button id="fullscreenBtn" type="button">Fullscreen</button>
+<button id="readmeBtn" type="button">ReadMe</button>
+</nav>
+</header>
+<main>
+<section id="miscSection" class="hidden"><h2>Miscellaneous</h2><p>Games, search, videos, and coding tools.</p>
+<button id="gamesBtn" type="button">Play a Game</button><button id="googleBtn" type="button">Google</button><button id="youtubeBtn" type="button">YouTube</button><button id="compilerBtn" type="button">Code Playground</button><button id="userPanelBtn" type="button">User Panel<span id="userUnreadBadge" class="badge hidden">0</span></button><button id="adminPanelBtn" type="button">Admin Panel<span id="adminUnreadBadge" class="badge hidden">0</span></button>
+</section>
+<section id="googleSection" class="hidden"><h2>Google Search</h2><p class="notice">Google may block search pages from being embedded. If it does, the browser will display its frame policy message.</p><form id="googleSearch" class="search-form" action="https://google.com" method="get" target="googleResults"><input name="q" type="search" aria-label="Search Google" placeholder="Search Google…" required><button type="submit">Search</button></form><iframe id="googleResults" name="googleResults" class="embedded-window" title="Google results" referrerpolicy="no-referrer"></iframe></section>
+<section id="youtubeSection" class="hidden"><h2>YouTube</h2><p class="notice">YouTube search embedding may be blocked by YouTube. Individual videos can be embedded below.</p><form id="youtubeSearchForm" class="search-form" action="https://youtube.com" method="get" target="youtubeResults"><input name="search_query" type="search" aria-label="Search YouTube" placeholder="Search YouTube…" required><button type="submit">Search YouTube</button></form><iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe><h3>Play a video</h3><form id="youtubeForm"><input id="youtubeInput" type="text" placeholder="Video URL or 11-character ID" aria-label="YouTube video URL"><button type="submit">Load video</button></form><iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></section>
+<section id="compilerSection" class="hidden">
+<h2>Browser Code Playground</h2>
+<p class="notice">Manage a project as multiple files and preview HTML, CSS, and JavaScript. C23, Python, and Java source can be edited here, but this browser-only page has no compilers or language runtimes. Tkinter needs a local Python desktop environment; snippets do not install libraries.</p>
+<div class="ide-toolbar">
+<label>New file language<select id="compilerLanguage"><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="c23">C23</option><option value="python">Python</option><option value="java">Java</option></select></label>
+<label>File name<input id="newFileName" type="text" placeholder="e.g. app.js" autocomplete="off"></label><button id="addFileBtn" type="button">Add file</button><button id="deleteFileBtn" type="button">Delete selected</button>
+<label>Insert example<select id="snippetSelect"><option value="">Choose a snippet…</option><option value="python-tkinter">Python · Tkinter window</option><option value="python-json">Python · JSON</option><option value="java-main">Java · Main class</option><option value="c23-main">C23 · Main program</option></select></label><button id="insertSnippetBtn" type="button">Insert snippet</button>
+</div>
+<div class="ide-layout"><aside class="ide-files"><h3>Project files</h3><div id="fileList"></div></aside><div class="ide-editor"><label for="codeEditor">Selected file</label><textarea id="codeEditor" spellcheck="false" aria-label="Selected project file source"></textarea><button id="runCodeBtn" type="button">Run web preview</button><p id="compilerStatus" class="notice" aria-live="polite"></p><h3>Preview</h3><iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe></div></div>
+</section>
+<section id="gamesSection" class="hidden"><h2>Game Arcade</h2><p>Pick a game from the Classic Arcade Collection.</p><div id="gameChoices"></div><div id="portedGame" class="game-panel hidden"><h2 id="portedTitle">Classic Game</h2><p id="portedStatus" aria-live="polite"></p><div id="portedStage"></div></div></section>
+<section id="booksSection"><h2>Cam’s Software Development Reference Library</h2><ul id="bookList"></ul></section>
+<section id="updateSection" class="hidden"><h2>Suggest or Update a Book</h2><p>Fill out the form below to send a book request.</p><form id="responseForm"><input type="text" name="BOOK TITLE" placeholder="Book name" required><input type="text" name="Date" placeholder="Date" required><input type="text" name="Message" placeholder="Message"><input type="text" name="NAME" placeholder="Your name"><button id="submitBtn" type="submit">Submit</button></form></section>
+<section id="contributorsSection" class="hidden"><h2>Contributor Leaderboard</h2><table><thead><tr><th>Rank</th><th>Contributor</th><th>Score</th></tr></thead><tbody id="scoreRows"></tbody></table></section>
+<section id="readmeSection" class="hidden"><h2>ReadMe</h2><p>
+From Books to Browser: The Story Behind This Website
+
+This project grew from a learning journey powered by programming books. HTML provides the structure, JavaScript adds interactivity, and studying Python, Java, and C built a broader understanding of software development.
+
+This website is a hands-on milestone documenting what happens when theory meets practice. Built with curiosity, late-night reading sessions, and a lot of trial and error.
+</p></section>
+<section id="userSection" class="hidden">
+<h2>User Panel</h2>
+<p class="notice">Profiles and messages are stored only in this browser. They are not secure accounts and cannot sync between devices.</p>
+<div id="authForms">
+<form id="signInForm"><h3>Sign in</h3><input id="signInName" autocomplete="username" placeholder="Username" required><input id="signInPassword" type="password" autocomplete="current-password" placeholder="Password" required><button type="submit">Sign in</button></form>
+<form id="signUpForm"><h3>Sign up</h3><input id="signUpName" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username" required><input id="signUpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Choose a password (8+ characters)" required><button type="submit">Sign up</button></form>
+</div>
+<div id="signedInPanel" class="hidden">
+<p>Signed in as <strong id="signedInName"></strong></p>
+<button id="userOpenSendBtn" type="button">Send Message</button>
+<button id="signOutBtn" type="button">Sign out</button>
+<form id="userSendForm" class="msg-form hidden">
+<h3>Send a Message</h3>
+<input id="userMsgTo" type="text" placeholder="Who (Username or ADMIN)" required>
+<textarea id="userMsgBody" rows="4" placeholder="Write your message..." required></textarea>
+<button type="submit">Send</button>
+</form>
+<h3>Mailbox</h3>
+<div id="userMailbox" class="mailbox-box"><p class="muted">No messages yet.</p></div>
+</div>
+</section>
+<section id="adminSection" class="hidden">
+<h2>Admin Panel</h2>
+<form id="adminLoginForm" class="admin-card">
+<h3>Admin Sign In</h3>
+<input id="adminUsername" autocomplete="username" placeholder="Admin Username" required>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin Password" required>
+<button type="submit">Sign in as Admin</button>
+</form>
+<div id="adminTools" class="hidden">
+<p>Local browser views: <strong id="localViews">0</strong></p>
+<button id="adminOpenSendBtn" type="button">Send Message</button>
+<button id="adminSignOutBtn" type="button">Admin Sign Out</button>
+<form id="adminSendForm" class="msg-form hidden">
+<h3>Send Message as ADMIN</h3>
+<input id="adminMsgTo" type="text" placeholder="Who (Username)" required>
+<textarea id="adminMsgBody" rows="4" placeholder="Write your message..." required></textarea>
+<button type="submit">Send</button>
+</form>
+<h3>Admin Mailbox (Messages to ADMIN)</h3>
+<div id="adminMailbox" class="mailbox-box"><p class="muted">No messages to ADMIN yet.</p></div>
+<h3>Global Mailbox (All Sent Messages)</h3>
+<div id="globalMailbox" class="mailbox-box"><p class="muted">No messages sent yet.</p></div>
+<form id="adminBookForm" class="admin-card">
+<h3>Add Book</h3>
+<input id="adminBookTitle" placeholder="Book Title" required>
+<input id="adminBookUrl" placeholder="https://example.com" required>
+<button type="submit">Save Book</button>
+</form>
+<form id="adminContributorForm" class="admin-card">
+<h3>Update Contributor</h3>
+<input id="adminContributorName" placeholder="Contributor Name" required>
+<input id="adminContributorScore" type="number" min="0" placeholder="Score" required>
+<button type="submit">Save Contributor</button>
+</form>
+<div class="admin-card">
+<h3>Manage Contributors</h3>
+<div id="adminContributorList"></div>
+</div>
+<div class="admin-card">
+<h3>Game High Scores JSON</h3>
+<textarea id="adminGameScores" rows="5"></textarea>
+<button id="adminSaveGameScoresBtn" type="button">Save Game Scores</button>
+</div>
+</div>
+</section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const sections=['booksSection','updateSection','contributorsSection','miscSection','googleSection','youtubeSection','compilerSection','gamesSection','userSection','adminSection','readmeSection'];
+function showPage(title,status,sectionId){
+sections.forEach(s=>$(s).classList.add('hidden'));
+$(sectionId).classList.remove('hidden');
+$('mainh').textContent=title;
+$('statusText').textContent=status;
+}
+let books=[
+    {title:'Eloquent JavaScript (4th Edition)',href:'https://eloquentjavascript.net/'},
+    {title:'Introduction to Programming Using Java',href:'https://math.hws.edu/eck/cs124/downloads/javanotes9.pdf'},
+    {title:'Modern C by Jens Gustedt',href:'https://inria.hal.science/hal-02383654v2/file/modernC.pdf'},
+    {title:'HTML5 Notes for Professionals',href:'https://github.com/nurfawaiq/ebook-collection/blob/main/HTML%20%26%20CSS/HTML5%20Notes%20For%20Professionals.pdf'}
+];
+try{
+const savedBooks=JSON.parse(localStorage.getItem('booksForCamBookList')||'null');
+if(Array.isArray(savedBooks)&&savedBooks.length)books=savedBooks;
+}catch{}
+let contributors=[{name:'CameronT',score:100}];
+try{
+const savedContrib=JSON.parse(localStorage.getItem('booksForCamContributors')||'null');
+if(Array.isArray(savedContrib)&&savedContrib.length)contributors=savedContrib;
+}catch{}
+$('booksBtn').onclick=()=>{renderBooks();showPage('Books for Cam','Reference library loaded.','booksSection');};
+$('updateBtn').onclick=()=>showPage('Update Books','Suggest a book addition.','updateSection');
+$('contributorsBtn').onclick=()=>{renderRows(contributors);showPage('Contributor Leaderboard','Top contributors.','contributorsSection');};
+$('miscBtn').onclick=()=>showPage('Miscellaneous','Choose a tool or game.','miscSection');
+$('gamesBtn').onclick=()=>showPage('Game Arcade','Select a game to play.','gamesSection');
+$('googleBtn').onclick=()=>showPage('Google Search','Embedded search window.','googleSection');
+$('youtubeBtn').onclick=()=>showPage('YouTube','Search or play videos.','youtubeSection');
+$('compilerBtn').onclick=()=>showPage('Code Playground','Multi-file browser editor.','compilerSection');
+$('readmeBtn').onclick=()=>showPage('ReadMe','About Books for Cam.','readmeSection');
+$('fullscreenBtn').onclick=()=>{
+if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
+else document.exitFullscreen?.();
+};
+$('youtubeForm').addEventListener('submit',e=>{
+e.preventDefault();
+const raw=$('youtubeInput').value.trim();
+const match=raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/)||raw.match(/^([A-Za-z0-9_-]{11})$/);
+if(!match){$('statusText').textContent='Enter a valid YouTube URL or 11-character video ID.';return;}
+'https://youtube.com' + match[1];/embed/
+});
+function renderBooks(){
+const ul=$('bookList');
+ul.replaceChildren();
+books.forEach(book=>{
+const li=document.createElement('li'),a=document.createElement('a');
+a.href=book.href;
+a.target='_blank';
+a.rel='noopener noreferrer';
+a.textContent=book.title;
+li.append(a);
+ul.append(li);
+});
+}
+renderBooks();
+function renderRows(rows){
+const body=$('scoreRows');
+body.replaceChildren();
+rows.sort((a,b)=>Number(b[1]||b.score)-Number(a[1]||a.score)).forEach((row,i)=>{
+const name=Array.isArray(row)?row[0]:row.name;
+const score=Array.isArray(row)?row[1]:row.score;
+const tr=document.createElement('tr');
+[String(i+1),String(name),String(score)].forEach(v=>{
+const td=document.createElement('td');
+td.textContent=v;
+tr.append(td);
+});
+body.append(tr);
+});
+}
+let viewCount=(Number(localStorage.getItem('booksForCamLocalViews'))||0)+1;
+localStorage.setItem('booksForCamLocalViews',String(viewCount));
+let admin=false;
+const msgKey='booksForCamMessages';
+function getMessages(){
+try{
+const data=JSON.parse(localStorage.getItem(msgKey)||'[]');
+return Array.isArray(data)?data:[];
+}catch{return[];}
+}
+function saveMessages(list){
+localStorage.setItem(msgKey,JSON.stringify(list));
+updateUnreadBadges();
+}
+function getAccounts(){
+try{
+return JSON.parse(localStorage.getItem('booksForCamLocalAccounts')||'{}');
+}catch{return{};}
+}
+function updateUnreadBadges(){
+const all=getMessages();
+const current=localStorage.getItem('booksForCamSignedIn');
+const userUnread=current?all.filter(m=>m.to.toLowerCase()===current.toLowerCase()&&!m.read).length:0;
+const adminUnread=all.filter(m=>m.to.toUpperCase()==='ADMIN'&&!m.read).length;
+const totalUnread=userUnread+adminUnread;
+$('userUnreadBadge').textContent=String(userUnread);
+$('userUnreadBadge').classList.toggle('hidden',userUnread===0);
+$('adminUnreadBadge').textContent=String(adminUnread);
+$('adminUnreadBadge').classList.toggle('hidden',adminUnread===0);
+$('navUnreadBadge').textContent=String(totalUnread);
+$('navUnreadBadge').classList.toggle('hidden',totalUnread===0);
+}
+function deleteMessageById(id){
+const filtered=getMessages().filter(m=>m.id!==id);
+saveMessages(filtered);
+refreshUserMailbox();
+refreshAdminMailboxes();
+$('statusText').textContent='Message deleted.';
+}
+function markMailboxRead(recipientName){
+const all=getMessages();
+let changed=false;
+all.forEach(m=>{
+if(m.to.toLowerCase()===recipientName.toLowerCase()&&!m.read){
+m.read=true;
+changed=true;
+}
+});
+if(changed)saveMessages(all);
+}
+function renderMailList(container,list,emptyText,mode){
+container.replaceChildren();
+if(!list.length){
+const p=document.createElement('p');
+p.className='muted';
+p.textContent=emptyText;
+container.append(p);
+return;
+}
+list.slice().reverse().forEach(m=>{
+const item=document.createElement('div');
+item.className='mail-item'+(m.read?'':' unread');
+const meta=document.createElement('div');
+meta.className='mail-meta';
+meta.textContent=(mode==='global'?`From: ${m.from} → To: ${m.to}`:`From: ${m.from}`)+` · ${m.time}`;
+const body=document.createElement('div');
+body.textContent=m.text;
+const actions=document.createElement('div');
+actions.className='mail-actions';
+if(mode==='user'||mode==='admin'){
+const replyBtn=document.createElement('button');
+replyBtn.type='button';
+replyBtn.textContent='Reply';
+replyBtn.onclick=()=>{
+if(mode==='user'){
+$('userSendForm').classList.remove('hidden');
+$('userMsgTo').value=m.from;
+$('userMsgBody').focus();
+}else{
+$('adminSendForm').classList.remove('hidden');
+$('adminMsgTo').value=m.from;
+$('adminMsgBody').focus();
+}
+};
+actions.append(replyBtn);
+}
+const delBtn=document.createElement('button');
+delBtn.type='button';
+delBtn.textContent='Delete';
+delBtn.onclick=()=>deleteMessageById(m.id);
+actions.append(delBtn);
+item.append(meta,body,actions);
+container.append(item);
+});
+}
+function refreshUserMailbox(){
+const current=localStorage.getItem('booksForCamSignedIn');
+if(!current)return;
+const inbox=getMessages().filter(m=>m.to.toLowerCase()===current.toLowerCase());
+renderMailList($('userMailbox'),inbox,'No messages in your mailbox.','user');
+}
+function refreshAdminMailboxes(){
+if(!admin)return;
+const all=getMessages();
+const adminInbox=all.filter(m=>m.to.toUpperCase()==='ADMIN');
+renderMailList($('adminMailbox'),adminInbox,'No messages sent to ADMIN.','admin');
+renderMailList($('globalMailbox'),all,'No messages have been sent yet.','global');
+}
+function sendMessage(senderName,rawRecipient,rawBody){
+const target=rawRecipient.trim();
+const text=rawBody.trim();
+if(!target||!text)return false;
+const targetLower=target.toLowerCase();
+const accounts=getAccounts();
+let resolvedTo=null;
+if(target.toUpperCase()==='ADMIN'){
+resolvedTo='ADMIN';
+}else if(accounts[targetLower]){
+resolvedTo=accounts[targetLower].username;
+}
+if(!resolvedTo){
+$('statusText').textContent='No user found under that name. Please try again.';
+return false;
+}
+const all=getMessages();
+all.push({
+id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),
+from:senderName,
+to:resolvedTo,
+text:text,
+time:new Date().toLocaleString(),
+read:false
+});
+saveMessages(all);
+$('statusText').textContent='Message sent to '+resolvedTo+'.';
+refreshUserMailbox();
+refreshAdminMailboxes();
+return true;
+}
+$('userPanelBtn').onclick=()=>{
+showPage('User Panel','Manage your browser profile and mailbox.','userSection');
+const current=localStorage.getItem('booksForCamSignedIn');
+if(current){
+refreshUserMailbox();
+markMailboxRead(current);
+}
+};
+$('userOpenSendBtn').onclick=()=>{
+$('userSendForm').classList.toggle('hidden');
+};
+$('userSendForm').addEventListener('submit',e=>{
+e.preventDefault();
+const sender=localStorage.getItem('booksForCamSignedIn');
+if(!sender){
+$('statusText').textContent='Sign in first to send messages.';
+return;
+}
+if(sendMessage(sender,$('userMsgTo').value,$('userMsgBody').value)){
+e.target.reset();
+$('userSendForm').classList.add('hidden');
+}
+});
+$('adminPanelBtn').onclick=()=>{
+showPage('Admin Panel','Admin tools for this browser.','adminSection');
+$('localViews').textContent=viewCount.toLocaleString();
+$('adminTools').classList.toggle('hidden',!admin);
+$('adminLoginForm').classList.toggle('hidden',admin);
+if(admin){
+refreshAdminMailboxes();
+markMailboxRead('ADMIN');
+}
+renderAdminContributors();
+};
+$('adminOpenSendBtn').onclick=()=>{
+$('adminSendForm').classList.toggle('hidden');
+};
+$('adminSendForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+if(sendMessage('ADMIN',$('adminMsgTo').value,$('adminMsgBody').value)){
+e.target.reset();
+$('adminSendForm').classList.add('hidden');
+}
+});
+$('adminLoginForm').addEventListener('submit',e=>{
+e.preventDefault();
+if($('adminUsername').value.trim()!=='CameronT'||$('adminPassword').value!=='c22345223456T'){
+$('statusText').textContent='Admin username or password is incorrect.';
+return;
+}
+admin=true;
+$('adminLoginForm').classList.add('hidden');
+$('adminTools').classList.remove('hidden');
+$('adminGameScores').value=localStorage.getItem('GlobalHighScores')||'{}';
+refreshAdminMailboxes();
+renderAdminContributors();
+markMailboxRead('ADMIN');
+$('statusText').textContent='Admin signed in. Changes are browser-local.';
+});
+$('adminSignOutBtn').onclick=()=>{
+admin=false;
+$('adminTools').classList.add('hidden');
+$('adminLoginForm').classList.remove('hidden');
+};
+$('adminBookForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+try{
+const url=new URL($('adminBookUrl').value);
+if(!['https:','http:'].includes(url.protocol))throw 0;
+books.push({title:$('adminBookTitle').value.trim(),href:url.href});
+localStorage.setItem('booksForCamBookList',JSON.stringify(books));
+e.target.reset();
+$('statusText').textContent='Book saved in this browser.';
+}catch{
+$('statusText').textContent='Enter a valid HTTP or HTTPS book URL.';
+}
+});
+$('adminContributorForm').addEventListener('submit',e=>{
+e.preventDefault();
+if(!admin)return;
+const name=$('adminContributorName').value.trim(),score=Number($('adminContributorScore').value);
+if(!name||!Number.isSafeInteger(score)||score<0)return;
+const prior=contributors.find(x=>x.name.toLowerCase()===name.toLowerCase());
+if(prior){
+prior.name=name;
+prior.score=score;
+}else contributors.push({name,score});
+localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
+e.target.reset();
+renderAdminContributors();
+$('statusText').textContent='Contributor data saved locally.';
+});
+function renderAdminContributors(){
+const box=$('adminContributorList');
+if(!box)return;
+box.replaceChildren();
+if(!contributors.length){
+const p=document.createElement('p');
+p.className='muted';
+p.textContent='No contributors yet.';
+box.append(p);
+return;
+}
+contributors.forEach((c,i)=>{
+const name=Array.isArray(c)?c[0]:c.name;
+const score=Array.isArray(c)?c[1]:c.score;
+const row=document.createElement('div');
+row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #313558;';
+const label=document.createElement('span');
+label.textContent=`${name} (${score})`;
+const btn=document.createElement('button');
+btn.type='button';
+btn.textContent='Delete';
+btn.style.margin='0';
+btn.onclick=()=>{
+contributors.splice(i,1);
+localStorage.setItem('booksForCamContributors',JSON.stringify(contributors));
+renderAdminContributors();
+renderRows(contributors);
+$('statusText').textContent='Deleted '+name+'.';
+};
+row.append(label,btn);
+box.append(row);
+});
+}
+$('adminSaveGameScoresBtn').onclick=()=>{
+if(!admin)return;
+try{
+const data=JSON.parse($('adminGameScores').value||'{}');
+if(!data||typeof data!=='object'||Array.isArray(data))throw 0;
+localStorage.setItem('GlobalHighScores',JSON.stringify(data));
+$('statusText').textContent='Game scores saved locally.';
+}catch{
+$('statusText').textContent='Enter valid JSON data.';
+}
+};
+$('signUpForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const name=$('signUpName').value.trim(),key=name.toLowerCase(),pw=$('signUpPassword').value;
+let accounts=getAccounts();
+if(name.length<3||name.length>24||key==='cameront'||key==='admin'||accounts[key]){
+$('statusText').textContent=(key==='cameront'||key==='admin')?'That username is reserved.':'Username is invalid or already registered in this browser.';
+return;
+}
+try{
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
+accounts[key]={username:name,passwordHash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')};
+localStorage.setItem('booksForCamLocalAccounts',JSON.stringify(accounts));
+setSignedIn(name);
+e.target.reset();
+}catch{
+$('statusText').textContent='Secure password hashing is unavailable in this browser.';
+}
+});
+$('signInForm').addEventListener('submit',async e=>{
+e.preventDefault();
+let accounts=getAccounts();
+const key=$('signInName').value.trim().toLowerCase();
+try{
+const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('signInPassword').value));
+const value=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+if(!accounts[key]||accounts[key].passwordHash!==value){
+$('statusText').textContent='Username or password is incorrect.';
+return;
+}
+setSignedIn(accounts[key].username);
+e.target.reset();
+}catch{
+$('statusText').textContent='Sign-in hashing is unavailable in this browser.';
+}
+});
+function setSignedIn(name){
+$('authForms').classList.add('hidden');
+$('signedInPanel').classList.remove('hidden');
+$('signedInName').textContent=name;
+localStorage.setItem('booksForCamSignedIn',name);
+refreshUserMailbox();
+updateUnreadBadges();
+}
+$('signOutBtn').onclick=()=>{
+$('authForms').classList.remove('hidden');
+$('signedInPanel').classList.add('hidden');
+$('userSendForm').classList.add('hidden');
+localStorage.removeItem('booksForCamSignedIn');
+updateUnreadBadges();
+};
+const remembered=localStorage.getItem('booksForCamSignedIn');
+if(remembered)setSignedIn(remembered);
+updateUnreadBadges();
+$('responseForm').addEventListener('submit',e=>{
+e.preventDefault();
+$('statusText').textContent='Sending book request is not configured without a form service.';
+});
+const filesKey='booksForCamIDEFiles';
+const defaults=[{name:'index.html',language:'html',content:'<!doctype html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My project</title>\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>Edit the project files, then run the preview.</p>\n</body>\n</html>'},{name:'style.css',language:'css',content:'body { font-family: system-ui, sans-serif; padding: 2rem; color: #202734; }\nh1 { color: #1769d2; }'},{name:'app.js',language:'javascript',content:"document.querySelector('h1')?.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'It works!';\n});"}];
+let files=defaults;
+try{
+const saved=JSON.parse(localStorage.getItem(filesKey)||'null');
+if(Array.isArray(saved)&&saved.length&&saved.every(f=>f&&typeof f.name==='string'&&typeof f.content==='string'))files=saved;
+}catch{}
+let active=0;
+const snippets={'python-tkinter':'import tkinter as tk\n\nroot = tk.Tk()\nroot.title("Hello from Tkinter")\ntk.Label(root, text="Tkinter needs a local Python desktop runtime.").pack(padx=20, pady=20)\nroot.mainloop()\n','python-json':'import json\n\ndata = {"message": "Hello, world!"}\nprint(json.dumps(data, indent=2))\n','java-main':'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n','c23-main':'#include <stdio.h>\n\nint main(void) {\n    puts("Hello, world!");\n    return 0;\n}\n'};
+function persistFiles(){
+files[active].content=$('codeEditor').value;
+try{
+localStorage.setItem(filesKey,JSON.stringify(files));
+}catch{
+$('compilerStatus').textContent='Browser storage is full; edits remain only for this session.';
+}
+}
+function paintFiles(){
+const list=$('fileList');
+list.replaceChildren();
+files.forEach((file,i)=>{
+const b=document.createElement('button');
+b.type='button';
+b.textContent=file.name;
+b.classList.toggle('active',i===active);
+b.setAttribute('aria-pressed',String(i===active));
+b.onclick=()=>{
+persistFiles();
+active=i;
+paintFiles();
+};
+list.append(b);
+});
+$('codeEditor').value=files[active].content;
+}
+$('codeEditor').addEventListener('input',persistFiles);
+$('addFileBtn').onclick=()=>{
+persistFiles();
+const lang=$('compilerLanguage').value,ext={html:'.html',css:'.css',javascript:'.js',c23:'.c',python:'.py',java:'.java'},fallback={html:'page.html',css:'style.css',javascript:'app.js',c23:'main.c',python:'main.py',java:'Main.java'};
+let name=$('newFileName').value.trim()||fallback[lang];
+if(!/^[\w.-]+$/.test(name)){
+$('compilerStatus').textContent='Use a file name without spaces or folders.';
+return;
+}
+if(!name.includes('.'))name+=ext[lang];
+if(files.some(f=>f.name.toLowerCase()===name.toLowerCase())){
+$('compilerStatus').textContent='That file already exists.';
+return;
+}
+const starter={html:'<!doctype html>\n<html><head><meta charset="utf-8"><title>New page</title></head><body>\n  <h1>New page</h1>\n</body></html>',css:'\n',javascript:'\n',c23:'#include <stdio.h>\n\nint main(void) {\n    return 0;\n}\n',python:'\n',java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n'};
+files.push({name,language:lang,content:starter[lang]});
+active=files.length-1;
+$('newFileName').value='';
+paintFiles();
+persistFiles();
+$('compilerStatus').textContent='Added '+name+'.';
+};
+$('deleteFileBtn').onclick=()=>{
+if(files.length<2){
+$('compilerStatus').textContent='Keep at least one project file.';
+return;
+}
+files.splice(active,1);
+active=Math.min(active,files.length-1);
+paintFiles();
+persistFiles();
+$('compilerStatus').textContent='Selected file deleted.';
+};
+$('insertSnippetBtn').onclick=()=>{
+const value=snippets[$('snippetSelect').value];
+if(!value){
+$('compilerStatus').textContent='Choose a snippet first.';
+return;
+}
+const editor=$('codeEditor');
+editor.setRangeText(value,editor.selectionStart,editor.selectionEnd,'end');
+persistFiles();
+$('compilerStatus').textContent='Source snippet inserted; no runtime or library was installed.';
+$('snippetSelect').value='';
+};
+$('snippetSelect').onchange=()=>{
+const lang={'python-tkinter':'python','python-json':'python','java-main':'java','c23-main':'c23'}[$('snippetSelect').value];
+if(lang)$('compilerLanguage').value=lang;
+};
+$('runCodeBtn').onclick=()=>{
+persistFiles();
+const html=files.find(f=>f.language==='html'||f.name.toLowerCase().endsWith('.html'));
+if(!html){
+$('compilerStatus').textContent='Add an HTML file to run a browser preview. C23, Python, and Java need runtimes not available in this page.';
+return;
+}
+const css=files.filter(f=>f.language==='css'||f.name.toLowerCase().endsWith('.css')).map(f=>f.content).join('\n'),js=files.filter(f=>f.language==='javascript'||f.name.toLowerCase().endsWith('.js')).map(f=>f.content).join('\n');
+let result=html.content;
+if(css){
+const tag='<style>\n'+css+'\n</style>';
+result=/<\/head>/i.test(result)?result.replace(/<\/head>/i,tag+'</head>'):tag+result;
+}
+if(js){
+const tag='<scr'+'ipt>\n'+js+'\n</scr'+'ipt>';
+result=/<\/body>/i.test(result)?result.replace(/<\/body>/i,tag+'</body>'):result+tag;
+}
+$('codePreview').srcdoc=result;
+$('compilerStatus').textContent='Preview refreshed from '+html.name+' with the project CSS and JavaScript files. Other languages are not executed.';
+};
+paintFiles();
+$('compilerStatus').textContent='Edits save in this browser. Run the web preview to see HTML, CSS, and JavaScript.';
+$('runCodeBtn').click();
+const gameNames=[['candy','Candy Crush'],['pacman','Pac-Man'],['chess','Chess'],['solitaire','Solitaire'],['mines','Minesweeper'],['checkers','Checkers'],['battleship','Battleship'],['poker','Poker'],['invaders','Space Invaders'],['tetris','Tetris'],['pong','Ping Pong'],['2048','2048']];
+gameNames.forEach(([id,name])=>{
+const b=document.createElement('button');
+b.type='button';
+b.dataset.game=id;
+b.textContent=name;
+$('gameChoices').append(b);
+b.onclick=()=>{
+sections.forEach(s=>$(s).classList.add('hidden'));
+$('gamesSection').classList.remove('hidden');
+$('portedGame').classList.remove('hidden');
+$('mainh').textContent=name;
+$('portedTitle').textContent=name;
+if(window.startPortedGame)window.startPortedGame(id);
+};
+});
+})();
+</script>
+<script src="ported-games.js"></script>
 </body>
 </html>
