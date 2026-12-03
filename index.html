@@ -31,6 +31,39 @@
     #hillCanvas { width: 100%; height: auto; background: linear-gradient(#7ec8ff, #e7f6ff 70%, #7dbb53 70%); border-radius: 8px; touch-action: none; }
     .hill-hud { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700; }
     .game-panel canvas { display: block; width: 100%; max-width: 100%; height: auto; margin: 12px auto; }
+    #portedGame { width: 100%; }
+    #portedStage { width: 100%; max-width: 720px; margin: 0 auto; }
+    #portedStage .pg-toolbar, #portedStage .pg-mobile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; }
+    #portedStage .pg-toolbar span { font-weight: 700; }
+    #portedStage .pg-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); width: min(100%, 520px); margin: 12px auto; gap: 3px; }
+    #portedStage .pg-cell { min-width: 0; aspect-ratio: 1; padding: 2px; border: 1px solid #555; border-radius: 5px; background: #e7eaf0; color: #1d2430; font: 700 clamp(.6rem, 4vw, 1.35rem)/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+    #portedStage .pg-grid .dark { background: #a97752; }
+    #portedStage .pg-grid .light { background: #eee0c7; }
+    #portedStage .candy-cell { background: #2d4664; }
+    #portedStage .wall { background: #23386c; }
+    #portedStage .revealed, #portedStage .hit { background: #b9c3ce; }
+    #portedStage .miss { background: #4f7893; }
+    #portedStage .sea-cell { background: #307d9d; }
+    #portedStage .block { background: #166ca0; }
+    #portedStage .tile-0 { background: #cdc1b1; }
+    #portedStage .tile-2 { background: #eee4da; }
+    #portedStage .tile-4 { background: #ede0c8; }
+    #portedStage .tile-8 { background: #f2b179; }
+    #portedStage .tile-16 { background: #f59563; }
+    #portedStage .tile-32 { background: #f67c5f; }
+    #portedStage .tile-64 { background: #f65e3b; color: white; }
+    #portedStage .pg-canvas { width: min(100%, 520px); height: auto; margin: 10px auto; background: #080d24; border-radius: 8px; }
+    #portedStage .pg-mobile button, #portedStage .pg-toolbar button, #portedStage #pokerDraw, #portedStage [data-stock] { min-width: 48px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 7px; color: white; background: #1769d2; font: inherit; touch-action: manipulation; }
+    #portedStage .sol-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    #portedStage .sol-waste, #portedStage .sol-col, #portedStage .playing-card { padding: 8px; border: 1px solid #8992a0; border-radius: 7px; background: #f7f8fa; color: #202734; font: 700 1rem system-ui; }
+    #portedStage .sol-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    #portedStage .sol-col { min-height: 150px; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    #portedStage .sol-card { display: block; width: 100%; min-height: 25px; border-radius: 4px; background: #254d80; color: white; font-size: .75rem; }
+    #portedStage .sol-card.up { background: #fff; color: #202734; }
+    #portedStage .sol-card.chosen, #portedStage .playing-card.chosen { outline: 3px solid #ffc83d; }
+    #portedStage .poker-hand { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+    #portedStage .playing-card { width: 64px; height: 88px; }
+    @media (max-width: 520px) { #portedStage .pg-grid { gap: 2px; } #portedStage .sol-cols { gap: 2px; } #portedStage .sol-card { font-size: .62rem; } #portedStage .sol-col { min-height: 115px; } }
     #dinoCanvas { background: #fff; border-bottom: 2px solid #555; }
     #snakeCanvas { max-width: min(100%, 400px); aspect-ratio: 1; }
     .mobile-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px auto; }
@@ -160,7 +193,25 @@ __Version-Alpha.2.1._______________</p>
       <button data-game="farm">Township Farm (Game 7)</button>
       <button data-game="race">Turbo Racer (Game 8)</button>
       <button data-game="craft">Blockcraft (Game 9)</button>
+      <h3>Classic Arcade Collection</h3>
+      <button data-game="candy">Candy Crush</button>
+      <button data-game="pacman">Pac-Man</button>
+      <button data-game="chess">Chess</button>
+      <button data-game="solitaire">Solitaire</button>
+      <button data-game="mines">Minesweeper</button>
+      <button data-game="checkers">Checkers</button>
+      <button data-game="battleship">Battleship</button>
+      <button data-game="poker">Poker</button>
+      <button data-game="invaders">Space Invaders</button>
+      <button data-game="tetris">Tetris</button>
+      <button data-game="pong">Ping Pong</button>
+      <button data-game="2048">2048</button>
       <button id="gameScoresBtn">Game High Scores</button>
+      <div id="portedGame" class="game-panel hidden">
+        <h2 id="portedTitle">Classic Game</h2>
+        <p id="portedStatus" aria-live="polite"></p>
+        <div id="portedStage"></div>
+      </div>
       <div id="snakeGame" class="game-panel hidden">
         <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
         <canvas id="snakeCanvas" width="400" height="400" aria-label="Snake game board"></canvas>
@@ -308,6 +359,7 @@ __Version-Alpha.2.1._______________</p>
       clearInterval(minerTimer);
       cancelAnimationFrame(hillFrame);
       hillKeys.gas = false; hillKeys.brake = false;
+      if (window.stopPortedGame) window.stopPortedGame();
     }
     function setSearchProvider(provider) {
       const form = $('googleSearch');
@@ -420,6 +472,12 @@ __Version-Alpha.2.1._______________</p>
       pageSections.forEach(id => $(id).classList.add('hidden'));
       $('gamesSection').classList.remove('hidden');
       document.querySelectorAll('.game-panel').forEach(panel => panel.classList.add('hidden'));
+      const classicGames = ['candy', 'pacman', 'chess', 'solitaire', 'mines', 'checkers', 'battleship', 'poker', 'invaders', 'tetris', 'pong', '2048'];
+      if (classicGames.includes(name)) {
+        $('portedGame').classList.remove('hidden');
+        window.startPortedGame(name);
+        return;
+      }
       $(name + 'Game').classList.remove('hidden');
       if (name === 'snake') initSnake();
       if (name === 'cookie') { loadCookie(); drawCookieStore(); updateCookieDisplay(); }
@@ -942,5 +1000,6 @@ __Version-Alpha.2.1._______________</p>
     $('craftReset').onclick = () => { if(confirm('Create a new block world?')) resetCraftWorld(); };
     document.querySelectorAll('[data-touch-game="race"]').forEach(button => button.addEventListener('click', () => { if(button.dataset.touchAction==='restart' && activeGame==='race' && race.over) startRace(); else if(button.dataset.touchAction==='left') moveRace(-1); else if(button.dataset.touchAction==='right') moveRace(1); }));
   </script>
+  <script src="ported-games.js"></script>
 </body>
 </html>
