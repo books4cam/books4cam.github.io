@@ -69,21 +69,34 @@
     .upgrade:hover { background: #422e21; }
     .upgrade.disabled { opacity: .48; }
     .muted { color: #687386; }
+    .search-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 760px; margin: 12px auto; }
+    .search-form input { max-width: none; flex: 1; min-width: 180px; margin: 0; border: 1px solid #ccd3dd; border-radius: 8px; }
+    .search-form button { margin: 0; white-space: nowrap; }
+    .embedded-window { display: block; width: 100%; height: min(70vh, 720px); min-height: 360px; border: 1px solid #ccd3dd; border-radius: 10px; background: #fff; }
+    #codeEditor { display: block; width: 100%; min-height: 260px; padding: 12px; font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    #codePreview { height: 420px; min-height: 280px; }
+    .notice { padding: 10px 12px; border-left: 4px solid #1769d2; background: #f3f5f8; }
+    .world-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .world-controls button { min-height: 46px; }
+    #farmCanvas, #raceCanvas, #craftCanvas { display: block; max-width: 100%; height: auto; margin: 12px auto; border-radius: 10px; touch-action: manipulation; }
+    #farmCanvas { background: linear-gradient(#91d8ff 0 60%, #75aa4b 60%); }
+    #raceCanvas { background: linear-gradient(#80d7ff 0 62%, #546b55 62%); }
+    #craftCanvas { background: #78bde8; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+    #youtubeFrame { display: block; width: min(100%, 800px); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #111; }
     @media (max-width: 620px) { body { margin: 12px auto; padding: 14px; } #cookieGame { flex-direction: column; } #cookieStore { width: 100%; } }
   </style>
 </head>
 <body>
   <header>
     <h1 id="mainh">Cam's Online Book List &amp; More</h1>
-    <p id="mainp">__Developed_By_
-      _Cameron_Threadgill_
-__Version-Alpha.V__</p>
+    <p id="mainp">__Developed_By_Cameron_Threadgill__
+__Version-Alpha.2.1._______________</p>
     <nav aria-label="Main navigation">
       <button id="homeBtn">Home</button>
       <button id="booksBtn">View List</button>
       <button id="updateBtn">Update Books</button>
       <button id="contributorsBtn">Contributor Leaderboard</button>
-      <button id="gamesBtn">Play a Game</button>
+      <button id="miscBtn">Miscellaneous</button>
       <button id="fullscreenBtn" type="button" aria-label="Enter fullscreen">Fullscreen</button>
       <button id="readmeBtn">ReadMe</button>
       <button id="sourceBtn">Read Code</button>
@@ -91,14 +104,62 @@ __Version-Alpha.V__</p>
   </header>
 
   <main>
+    <section id="miscSection" class="hidden">
+      <h2>Miscellaneous</h2>
+      <p>Games, videos, and other extras.</p>
+      <button id="gamesBtn" type="button">Play a Game</button>
+      <button id="googleBtn" type="button">Google</button>
+      <button id="youtubeBtn" type="button">YouTube</button>
+      <button id="compilerBtn" type="button">Code Compiler</button>
+    </section>
+    <section id="googleSection" class="hidden">
+      <h2>Google Search</h2>
+      <p class="notice">Search loads in the panel below when the provider permits embedding. If Google blocks the embedded results, its security policy prevents this page from displaying them here.</p>
+      <form id="googleSearch" class="search-form" action="https://www.google.com/search" method="get" target="googleResults" role="search">
+        <input type="search" name="q" aria-label="Search Google" placeholder="Search Google…" required>
+        <button type="submit">Search</button>
+      </form>
+      <iframe id="googleResults" name="googleResults" class="embedded-window" title="Google search results" referrerpolicy="no-referrer"></iframe>
+    </section>
+    <section id="youtubeSection" class="hidden">
+      <h2>YouTube</h2>
+      <p class="notice">YouTube blocks its full site and search results from being embedded on many pages. Search is shown in the panel when allowed; individual videos can be embedded below.</p>
+      <form id="youtubeSearchForm" class="search-form" action="https://www.youtube.com/results" method="get" target="youtubeResults" role="search">
+        <input type="search" name="search_query" aria-label="Search YouTube" placeholder="Search YouTube…" required>
+        <button type="submit">Search YouTube</button>
+      </form>
+      <iframe id="youtubeResults" name="youtubeResults" class="embedded-window" title="YouTube search results" referrerpolicy="no-referrer"></iframe>
+      <h3>Play a video</h3>
+      <p>Paste a YouTube video link or 11-character video ID to embed an individual video.</p>
+      <form id="youtubeForm"><input id="youtubeInput" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube video URL"><button type="submit">Load video</button></form>
+      <iframe id="youtubeFrame" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </section>
+    <section id="compilerSection" class="hidden">
+      <h2>Browser Code Compiler</h2>
+      <p>Write HTML, CSS, and JavaScript and preview it in the sandboxed window below. This is a browser-based web playground, not a compiler for Python, Java, C, or other system languages.</p>
+      <textarea id="codeEditor" spellcheck="false" aria-label="HTML, CSS, and JavaScript code"><!doctype html>
+<html>
+<head><style>body { font-family: system-ui; padding: 1rem; color: #202734; }</style></head>
+<body>
+  <h1>Hello, world!</h1>
+  <p>Edit this page, then select Run Preview.</p>
+  <script>document.querySelector('h1').style.color = '#1769d2';</script>
+</body>
+</html></textarea>
+      <button id="runCodeBtn" type="button">Run Preview</button>
+      <iframe id="codePreview" class="embedded-window" title="Code preview" sandbox="allow-scripts"></iframe>
+    </section>
     <section id="gamesSection" class="hidden">
       <h2>Select a Game</h2>
-      <button data-game="snake">Snake</button>
-      <button data-game="cookie">Cookie</button>
-      <button data-game="dino">Dino</button>
-      <button data-game="subway">Subway Surfers</button>
-      <button data-game="miner">Idle Miner</button>
-      <button data-game="hill">Hill Climb Racing</button>
+      <button data-game="snake">Snake (Game 3)</button>
+      <button data-game="cookie">Cookie (Game 2)</button>
+      <button data-game="dino">Dino (Game 1)</button>
+      <button data-game="subway">Subway Surfers (Game 4)</button>
+      <button data-game="miner">Idle Miner (Game 5)</button>
+      <button data-game="hill">Hill Climb Racing (Game 6)</button>
+      <button data-game="farm">Township Farm (Game 7)</button>
+      <button data-game="race">Turbo Racer (Game 8)</button>
+      <button data-game="craft">Blockcraft (Game 9)</button>
       <button id="gameScoresBtn">Game High Scores</button>
       <div id="snakeGame" class="game-panel hidden">
         <h2>Snake</h2><p>Score: <strong id="snakeScore">0</strong> · Best: <strong id="snakeBest">0</strong></p>
@@ -151,6 +212,29 @@ __Version-Alpha.V__</p>
         <p>Hold Right / D or Gas to accelerate. Hold Left / A or Brake to slow down and rotate in the air. Collect coins and reach fuel cans.</p>
         <p id="hillMessage" aria-live="polite">Press Gas to begin.</p>
       </div>
+      <div id="farmGame" class="game-panel hidden">
+        <h2>Sunnybrook Farm</h2>
+        <p>Plant crops, harvest them, and grow your little town. Progress saves in this browser.</p>
+        <p class="hill-hud">Coins: <strong id="farmCoins">50</strong> · Harvests: <strong id="farmHarvests">0</strong> · Level: <strong id="farmLevel">1</strong></p>
+        <canvas id="farmCanvas" width="720" height="390" aria-label="Farm plot. Tap a plot to plant or harvest"></canvas>
+        <div class="world-controls"><button id="farmPlant" type="button">Plant seeds (10 coins)</button><button id="farmUpgrade" type="button">Upgrade farm</button><button id="farmReset" type="button">Reset farm</button></div>
+        <p id="farmMessage" aria-live="polite">Choose a plot to plant a crop.</p>
+      </div>
+      <div id="raceGame" class="game-panel hidden">
+        <h2>Turbo Racer</h2>
+        <p>Steer through traffic and collect stars. Use arrows or the touch controls.</p>
+        <p>Distance: <strong id="raceDistance">0</strong> · Best: <strong id="raceBest">0</strong></p>
+        <canvas id="raceCanvas" width="420" height="600" aria-label="Top-down racing game"></canvas>
+        <div class="mobile-controls"><button type="button" data-touch-game="race" data-touch-action="left">◀</button><button type="button" data-touch-game="race" data-touch-action="right">▶</button><button type="button" data-touch-game="race" data-touch-action="restart">Restart</button></div>
+        <p id="raceMessage" aria-live="polite">Avoid the other cars!</p>
+      </div>
+      <div id="craftGame" class="game-panel hidden">
+        <h2>Blockcraft</h2>
+        <p>A tiny, original block-building sandbox. Select a block, then tap a tile to place it; tap an existing block to mine it.</p>
+        <p>Blocks: <strong id="craftCount">0</strong> · Selected: <strong id="craftSelected">Grass</strong></p>
+        <div class="world-controls"><button type="button" data-block="grass">Grass</button><button type="button" data-block="dirt">Dirt</button><button type="button" data-block="stone">Stone</button><button type="button" data-block="wood">Wood</button><button id="craftReset" type="button">New world</button></div>
+        <canvas id="craftCanvas" width="640" height="400" aria-label="Block building sandbox"></canvas>
+      </div>
       <div id="subwayGame" class="game-panel hidden">
         <h2>Subway Surfers</h2>
         <p>Score: <strong id="subwayScore">0</strong> · Coins: <strong id="subwayCoins">0</strong> · Best: <strong id="subwayBest">0</strong></p>
@@ -198,8 +282,8 @@ __Version-Alpha.V__</p>
       { title: 'The Internet For Dummies', href: 'https://gulf.edu.sa/assets/lib/cs/the-internet-for-dummies.pdf' }
     ];
     const contributors = [{ name: 'MsMcCrimmon', score: 3 }, { name: 'MsAlston', score: 2 }, { name: 'MsForbes', score: 1 }];
-    const pageSections = ['gamesSection', 'booksSection', 'updateSection', 'readmeSection', 'scoreSection'];
-    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_\n_Cameron_Threadgill_\n__Version-Alpha.V__' };
+    const pageSections = ['miscSection', 'googleSection', 'youtubeSection', 'compilerSection', 'gamesSection', 'booksSection', 'updateSection', 'readmeSection', 'scoreSection'];
+    const headings = { main: "Cam's Online Book List & More", sub: '__Developed_By_Cameron_Threadgill__\n__Version-Alpha.2.1._______________' };
     const $ = id => document.getElementById(id);
     let activeGame = '';
 
@@ -214,14 +298,26 @@ __Version-Alpha.V__</p>
         localStorage.setItem('GlobalHighScores', JSON.stringify(scores));
       }
     }
+    let raceFrame = 0;
     function stopGames() {
       activeGame = '';
+      cancelAnimationFrame(raceFrame);
       clearInterval(snakeTimer);
       cancelAnimationFrame(dinoFrame);
       cancelAnimationFrame(subwayFrame);
       clearInterval(minerTimer);
       cancelAnimationFrame(hillFrame);
       hillKeys.gas = false; hillKeys.brake = false;
+    }
+    function setSearchProvider(provider) {
+      const form = $('googleSearch');
+      const input = form.querySelector('input');
+      const isYouTube = provider === 'youtube';
+      input.name = isYouTube ? 'search_query' : 'q';
+      input.placeholder = isYouTube ? 'Search YouTube…' : 'Search Google…';
+      input.setAttribute('aria-label', isYouTube ? 'Search YouTube' : 'Search Google');
+      form.action = isYouTube ? 'https://www.youtube.com/results' : 'https://www.google.com/search';
+      form.querySelector('button').textContent = isYouTube ? 'Search YouTube' : 'Search Google';
     }
     function showPage(title, subtitle, section = '') {
       stopGames();
@@ -246,7 +342,28 @@ __Version-Alpha.V__</p>
       $('fullscreenBtn').textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
       $('fullscreenBtn').setAttribute('aria-label', isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen');
     });
-    $('gamesBtn').onclick = () => showPage('Games Page', 'Choose Snake (3), Cookie (2), Dino (1), or Subway Surfers (4).', 'gamesSection');
+    $('miscBtn').onclick = () => showPage('Miscellaneous', 'Games and video extras.', 'miscSection');
+    $('gamesBtn').onclick = () => showPage('Games Page', 'Choose a game to play.', 'gamesSection');
+    $('googleBtn').onclick = () => {
+      showPage('Google Search', 'Search from this page using the embedded results panel.', 'googleSection');
+      $('googleSearch').querySelector('input').focus();
+    };
+    $('youtubeBtn').onclick = () => {
+      showPage('YouTube', 'Search YouTube or embed an individual video.', 'youtubeSection');
+      $('youtubeSearchForm').querySelector('input').focus();
+    };
+    $('compilerBtn').onclick = () => showPage('Code Compiler', 'Write and preview HTML, CSS, and JavaScript in your browser.', 'compilerSection');
+    $('runCodeBtn').onclick = () => { $('codePreview').srcdoc = $('codeEditor').value; };
+    $('codePreview').srcdoc = $('codeEditor').value;
+    $('youtubeForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const value = $('youtubeInput').value.trim();
+      const match = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([\w-]{11})/);
+      const id = match ? match[1] : (/^[\w-]{11}$/.test(value) ? value : '');
+      if (!id) { $('statusText').textContent = 'Enter a valid YouTube video URL or 11-character video ID.'; return; }
+      $('youtubeFrame').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id);
+      $('statusText').textContent = '';
+    });
     $('booksBtn').onclick = () => {
       showPage('Welcome BOOKSFORCAM Online Webpage', 'Developed By Cameron Threadgill.', 'booksSection');
       $('top1').textContent = 'Cam’s Software Development Reference Library Book List';
@@ -310,6 +427,9 @@ __Version-Alpha.V__</p>
       if (name === 'subway') startSubway();
       if (name === 'miner') startMiner();
       if (name === 'hill') startHill();
+      if (name === 'farm') startFarm();
+      if (name === 'race') startRace();
+      if (name === 'craft') startCraft();
     }
 
     // Idle Miner (Game 5)
@@ -705,7 +825,10 @@ __Version-Alpha.V__</p>
     // Cookie Clicker
     const upgrades = [
       { name: 'Auto Cursor', cost: 15, cps: .2, count: 0 }, { name: 'Grandma', cost: 100, cps: 1, count: 0 },
-      { name: 'Cookie Farm', cost: 1100, cps: 8, count: 0 }, { name: 'Sugar Mine', cost: 12000, cps: 47, count: 0 }, { name: 'Factory', cost: 130000, cps: 260, count: 0 }
+      { name: 'Cookie Farm', cost: 1100, cps: 8, count: 0 }, { name: 'Sugar Mine', cost: 12000, cps: 47, count: 0 },
+      { name: 'Factory', cost: 130000, cps: 260, count: 0 }, { name: 'Cookie Bank', cost: 1400000, cps: 1400, count: 0 },
+      { name: 'Temple', cost: 20000000, cps: 7800, count: 0 }, { name: 'Wizard Tower', cost: 330000000, cps: 44000, count: 0 },
+      { name: 'Cookie Rocket', cost: 5100000000, cps: 260000, count: 0 }, { name: 'Time Machine', cost: 75000000000, cps: 1600000, count: 0 }
     ];
     let cookies = 0;
     function loadCookie() {
@@ -733,6 +856,91 @@ __Version-Alpha.V__</p>
       if (cps > 0) { cookies += cps / 10; updateCookieDisplay(); saveScore('Cookie', Math.floor(cookies)); }
     }, 100);
     setInterval(() => { if (activeGame === 'cookie') saveCookie(); }, 10000);
+
+    // Sunnybrook Farm: tap empty plots to plant, then harvest ripe crops for coins.
+    const farmCanvas = $('farmCanvas'), farmCtx = farmCanvas.getContext('2d');
+    let farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) };
+    function loadFarm() {
+      try { const saved = JSON.parse(localStorage.getItem('sunnybrookFarm') || '{}'); farm = { ...farm, ...saved }; if (!Array.isArray(farm.plots) || farm.plots.length !== 12) farm.plots = Array(12).fill(0); }
+      catch { farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) }; }
+    }
+    function saveFarm() { localStorage.setItem('sunnybrookFarm', JSON.stringify(farm)); }
+    function startFarm() { loadFarm(); drawFarm(); }
+    function drawFarm() {
+      const ctx = farmCtx; ctx.clearRect(0, 0, 720, 390);
+      ctx.fillStyle = '#85d5ff'; ctx.fillRect(0, 0, 720, 220);
+      ctx.fillStyle = '#71aa4d'; ctx.fillRect(0, 220, 720, 170);
+      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(620, 60, 34, 0, Math.PI * 2); ctx.fill();
+      farm.plots.forEach((state, i) => {
+        const x = 35 + (i % 4) * 170, y = 240 + Math.floor(i / 4) * 72;
+        ctx.fillStyle = '#765334'; ctx.fillRect(x, y, 145, 56);
+        ctx.strokeStyle = '#d8b889'; ctx.lineWidth = 3; ctx.strokeRect(x, y, 145, 56);
+        if (state > 0) {
+          const ripe = state >= 3;
+          ctx.fillStyle = ripe ? '#ffd166' : '#5da344';
+          for (let c = 0; c < 4; c++) { ctx.beginPath(); ctx.arc(x + 30 + c * 28, y + 29 - (ripe ? 4 : 0), ripe ? 9 : 7, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#fff'; ctx.font = '12px system-ui'; ctx.fillText(ripe ? 'Harvest!' : 'Growing…', x + 45, y + 50);
+        } else { ctx.fillStyle = '#e8d4ac'; ctx.font = '13px system-ui'; ctx.fillText('Empty plot', x + 42, y + 33); }
+      });
+      $('farmCoins').textContent = farm.coins; $('farmHarvests').textContent = farm.harvests; $('farmLevel').textContent = farm.level;
+    }
+    farmCanvas.addEventListener('click', event => {
+      if (activeGame !== 'farm') return;
+      const rect = farmCanvas.getBoundingClientRect(), x = (event.clientX - rect.left) * 720 / rect.width, y = (event.clientY - rect.top) * 390 / rect.height;
+      const col = Math.floor((x - 35) / 170), row = Math.floor((y - 240) / 72), i = row * 4 + col;
+      if (col < 0 || col > 3 || row < 0 || row > 2 || x > 180 + col * 170 || y > 296 + row * 72) return;
+      if (!farm.plots[i]) {
+        if (farm.coins < 10) { $('farmMessage').textContent = 'You need 10 coins to plant seeds.'; return; }
+        farm.coins -= 10; farm.plots[i] = 1; $('farmMessage').textContent = 'Crop planted! It will grow over time.';
+      } else if (farm.plots[i] >= 3) { farm.plots[i] = 0; farm.coins += 18 + farm.level * 2; farm.harvests++; saveScore('Township Farm', farm.harvests); $('farmMessage').textContent = 'Harvest collected!'; }
+      else $('farmMessage').textContent = 'Still growing—come back in a few seconds.';
+      saveFarm(); drawFarm();
+    });
+    setInterval(() => { if (activeGame !== 'farm') return; farm.plots = farm.plots.map(v => v > 0 && v < 3 ? v + 1 : v); saveFarm(); drawFarm(); }, 3000);
+    $('farmUpgrade').onclick = () => { if (activeGame !== 'farm') return; const cost = farm.level * 100; if (farm.coins >= cost) { farm.coins -= cost; farm.level++; saveFarm(); drawFarm(); $('farmMessage').textContent = 'Farm upgraded! Harvests are worth more.'; } else $('farmMessage').textContent = `You need ${cost} coins to upgrade.`; };
+    $('farmReset').onclick = () => { if (confirm('Reset your farm?')) { farm = { coins: 50, harvests: 0, level: 1, plots: Array(12).fill(0) }; saveFarm(); drawFarm(); } };
+
+    // A small arcade racer with lanes, traffic, and a saved distance record.
+    const raceCanvas = $('raceCanvas'), raceCtx = raceCanvas.getContext('2d');
+    let race = { lane: 1, score: 0, obstacles: [], tick: 0, over: false };
+    function startRace() { cancelAnimationFrame(raceFrame); race = { lane: 1, score: 0, obstacles: [], tick: 0, over: false }; $('raceMessage').textContent = 'Avoid the other cars!'; raceFrame = requestAnimationFrame(runRace); }
+    function runRace() {
+      if (activeGame !== 'race') return;
+      const ctx = raceCtx; ctx.clearRect(0, 0, 420, 600);
+      ctx.fillStyle = '#407d45'; ctx.fillRect(0, 0, 420, 600); ctx.fillStyle = '#40434b'; ctx.fillRect(55, 0, 310, 600);
+      ctx.strokeStyle = '#fff'; ctx.setLineDash([28, 24]); ctx.lineWidth = 5; ctx.lineDashOffset = -(race.score % 52); [158, 262].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 600); ctx.stroke(); }); ctx.setLineDash([]);
+      if (!race.over) {
+        race.tick++; race.score += 1;
+        if (race.tick % 58 === 0) race.obstacles.push({ lane: Math.floor(Math.random() * 3), y: -100, color: ['#ff595e', '#ffca3a', '#9b5de5'][Math.floor(Math.random() * 3)] });
+        race.obstacles.forEach(car => car.y += 6 + race.score / 800);
+        const playerX = 106 + race.lane * 104;
+        if (race.obstacles.some(car => car.lane === race.lane && car.y > 455 && car.y < 565)) { race.over = true; saveScore('Turbo Racer', race.score); $('raceMessage').textContent = 'Crash! Tap Restart to race again.'; }
+        race.obstacles = race.obstacles.filter(car => car.y < 660);
+      }
+      race.obstacles.forEach(car => drawRaceCar(ctx, 106 + car.lane * 104, car.y, car.color));
+      drawRaceCar(ctx, 106 + race.lane * 104, 505, '#00d4ff');
+      $('raceDistance').textContent = race.score; $('raceBest').textContent = Number(getScores()['Turbo Racer']) || 0;
+      if (race.over) { ctx.fillStyle = '#111c'; ctx.fillRect(40, 245, 340, 90); ctx.fillStyle = '#fff'; ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'center'; ctx.fillText('RACE OVER', 210, 285); ctx.font = '16px system-ui'; ctx.fillText('Tap Restart to try again', 210, 315); }
+      raceFrame = requestAnimationFrame(runRace);
+    }
+    function drawRaceCar(ctx, x, y, color) { ctx.fillStyle = '#111'; ctx.fillRect(x - 24, y - 36, 48, 70); ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x - 19, y - 40, 38, 76, 9); ctx.fill(); ctx.fillStyle = '#bde0fe'; ctx.fillRect(x - 13, y - 25, 26, 16); ctx.fillStyle = '#ffe66d'; ctx.fillRect(x - 15, y + 24, 8, 5); ctx.fillRect(x + 7, y + 24, 8, 5); }
+    function moveRace(dir) { if (activeGame === 'race' && !race.over) race.lane = Math.max(0, Math.min(2, race.lane + dir)); }
+    window.addEventListener('keydown', event => { if (activeGame === 'race') { if (['ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault(); if (event.code === 'ArrowLeft' || event.key.toLowerCase() === 'a') moveRace(-1); if (event.code === 'ArrowRight' || event.key.toLowerCase() === 'd') moveRace(1); } });
+
+    // A compact block sandbox: left click mines, right click places the selected block.
+    const craftCanvas = $('craftCanvas'), craftCtx = craftCanvas.getContext('2d');
+    const blockColors = { grass: '#63b34f', dirt: '#98643e', stone: '#9299a1', wood: '#a86b35' };
+    let craftWorld = [], selectedBlock = 'grass';
+    function startCraft() { if (!craftWorld.length) resetCraftWorld(); drawCraft(); }
+    function resetCraftWorld() { craftWorld = Array.from({ length: 10 }, (_, row) => Array.from({ length: 16 }, (_, col) => row > 6 + Math.round(Math.sin(col * .7) * 1.3) ? 'dirt' : row === 6 + Math.round(Math.sin(col * .7) * 1.3) ? 'grass' : null)); saveCraft(); drawCraft(); }
+    function saveCraft() { localStorage.setItem('blockcraftWorld', JSON.stringify(craftWorld)); }
+    function drawCraft() { craftCtx.clearRect(0, 0, 640, 400); craftCtx.fillStyle = '#8bd3ff'; craftCtx.fillRect(0, 0, 640, 400); for (let r=0;r<10;r++) for(let c=0;c<16;c++){const block=craftWorld[r]?.[c]; if(!block) continue; const x=c*40,y=r*40; craftCtx.fillStyle=blockColors[block]||'#777'; craftCtx.fillRect(x,y,40,40); craftCtx.strokeStyle='#26323855'; craftCtx.strokeRect(x,y,40,40); if(block==='grass'){craftCtx.fillStyle='#9be564';craftCtx.fillRect(x,y,40,6);} } let count=craftWorld.flat().filter(Boolean).length; $('craftCount').textContent=count; $('craftSelected').textContent=selectedBlock[0].toUpperCase()+selectedBlock.slice(1); }
+    try { const savedWorld = JSON.parse(localStorage.getItem('blockcraftWorld') || 'null'); if (Array.isArray(savedWorld) && savedWorld.length === 10) craftWorld = savedWorld; } catch {}
+    craftCanvas.addEventListener('pointerdown', event => { if(activeGame!=='craft')return; event.preventDefault(); const rect=craftCanvas.getBoundingClientRect(), c=Math.floor((event.clientX-rect.left)*16/rect.width), r=Math.floor((event.clientY-rect.top)*10/rect.height); if(c<0||c>15||r<0||r>9)return; if(event.button===2){if(!craftWorld[r][c]) craftWorld[r][c]=selectedBlock;} else craftWorld[r][c]=null; saveCraft(); drawCraft(); });
+    craftCanvas.addEventListener('contextmenu', event => event.preventDefault());
+    document.querySelectorAll('[data-block]').forEach(button => button.addEventListener('click', () => { selectedBlock=button.dataset.block; drawCraft(); }));
+    $('craftReset').onclick = () => { if(confirm('Create a new block world?')) resetCraftWorld(); };
+    document.querySelectorAll('[data-touch-game="race"]').forEach(button => button.addEventListener('click', () => { if(button.dataset.touchAction==='restart' && activeGame==='race' && race.over) startRace(); else if(button.dataset.touchAction==='left') moveRace(-1); else if(button.dataset.touchAction==='right') moveRace(1); }));
   </script>
 </body>
 </html>
